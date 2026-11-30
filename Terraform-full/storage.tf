@@ -1,12 +1,14 @@
 # ==========================================
 # S3 BUCKETS - USANDO DATA SOURCES (SCP bloqueia criação via Terraform)
 # ==========================================
-# CRIE OS 3 BUCKETS MANUALMENTE NO CONSOLE ANTES DO APPLY:
+# CRIE OS 4 BUCKETS MANUALMENTE NO CONSOLE ANTES DO APPLY:
 #   megusta-raw-us-east-1
 #   megusta-trusted-us-east-1
 #   megusta-curated-us-east-1
+#   megusta-backup-us-east-1
 #
-# Com versioning habilitado e criptografia AES256.
+# Os tres primeiros usam versioning/criptografia manuais; o de backup tem
+# versionamento, AES256 e lifecycle gerenciados por este arquivo.
 # Depois rode: tofu apply ...
 
 data "aws_s3_bucket" "raw" {
@@ -19,6 +21,68 @@ data "aws_s3_bucket" "trusted" {
 
 data "aws_s3_bucket" "curated" {
   bucket = "megusta-curated-us-east-1"
+}
+
+# Bucket de backup: criado manualmente (SCP bloqueia s3:CreateBucket via IaC).
+# Versionamento, criptografia e retencao passam a ser gerenciados aqui.
+data "aws_s3_bucket" "backup" {
+  bucket = "megusta-backup-us-east-1"
+}
+
+resource "aws_s3_bucket_versioning" "backup" {
+  bucket = data.aws_s3_bucket.backup.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "backup" {
+  bucket = data.aws_s3_bucket.backup.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "backup" {
+  bucket = data.aws_s3_bucket.backup.id
+
+  rule {
+    id     = "expira-incrementais-28-dias"
+    status = "Enabled"
+
+    filter {
+      prefix = "incremental/"
+    }
+
+    expiration {
+      days = 28
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
+
+  rule {
+    id     = "expira-fulls-365-dias"
+    status = "Enabled"
+
+    filter {
+      prefix = "full/"
+    }
+
+    expiration {
+      days = 365
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
 }
 
 # ==========================================
