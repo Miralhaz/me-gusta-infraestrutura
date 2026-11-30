@@ -39,10 +39,11 @@ slow-query-log-file=/var/log/mysql/slow.log
 long-query-time=2
 log-queries-not-using-indexes=1
 
-# Binlog (para replicação futura se necessário)
+# Binlog (replicacao futura e backup incremental semanal)
 log-bin=mysql-bin
 binlog-format=ROW
-expire-logs-days=7
+# 14 dias cobrem o ciclo semanal de 7 dias sem perder binlogs entre execucoes.
+binlog_expire_logs_seconds=1209600
 max-binlog-size=100M
 
 # Segurança

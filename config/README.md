@@ -23,6 +23,14 @@ config/
 │   ├── README.md               # Teste de carga (JMeter) e critérios de aceite
 │   ├── jmx/megusta-carga.jmx   # Plano com navegação, cadastro e sondas
 │   └── scripts/                # Gerar CSV, executar, analisar e limpar usuários
+├── backup/
+│   ├── README.md               # Política 3-2-1, RPO/RTO, agendamento e restauração
+│   ├── setup-backup.sh         # Instalação única no bastion-a (chave GPG, cron, logrotate, full inicial)
+│   ├── megusta-backup.sh       # Job full/incremental (instalado em /usr/local/bin)
+│   ├── megusta-restore.sh      # Validação/restauração com contagem --check (instalado em /usr/local/bin)
+│   ├── verificar-backup.sh     # Verificação diária de idade/falha com alerta SNS
+│   ├── megusta-backup.logrotate # Rotação dos logs do job em 14 dias
+│   └── *.ps1                   # Cópia local no Windows e agendamento da tarefa
 ├── docker/
 │   ├── docker-compose.yml      # Stack principal do Swarm
 │   ├── Dockerfile.database     # Imagem customizada MySQL (repo do banco NÃO tem Dockerfile)

@@ -1,0 +1,10 @@
+# Retenção de 2 semanas para os logs do job de backup (instalado pelo setup).
+/var/log/megusta-backup.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+}

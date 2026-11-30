@@ -105,6 +105,11 @@ output "s3_curated_bucket_name" {
   value       = data.aws_s3_bucket.curated.bucket
 }
 
+output "s3_backup_bucket_name" {
+  description = "Nome do bucket S3 de backup (criado manualmente)."
+  value       = data.aws_s3_bucket.backup.bucket
+}
+
 # Glue Outputs
 output "glue_database_name" {
   description = "Nome do banco de dados Glue Data Catalog."
