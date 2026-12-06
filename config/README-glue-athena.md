@@ -19,7 +19,7 @@
                                         │ CSV
                                         ▼
    Docker Swarm            ┌────────────────────────────┐
-   (Fluent Bit em cada nó) │  s3://megusta-raw-us-east-1 │  camada RAW / Bronze
+   (Fluent Bit em cada nó) │  s3://megusta-raw │  camada RAW / Bronze
         JSON gzip ────────►│  /logs/...   /raw/megusta/...│
                             └───────────────┬────────────┘
                                             │ Glue Job
@@ -49,9 +49,9 @@ Os **3 buckets são criados manualmente** no console — a SCP do laboratório b
 
 | Bucket | Papel |
 |---|---|
-| `megusta-raw-us-east-1` | RAW/Bronze — CSVs da Lambda + logs do Fluent Bit |
-| `megusta-trusted-us-east-1` | TRUSTED/Silver — Parquet limpo e particionado |
-| `megusta-curated-us-east-1` | CURATED/Gold — agregações, scripts do Glue, `temp/` e `athena-results/` |
+| `megusta-raw` | RAW/Bronze — CSVs da Lambda + logs do Fluent Bit |
+| `megusta-trusted` | TRUSTED/Silver — Parquet limpo e particionado |
+| `megusta-curated` | CURATED/Gold — agregações, scripts do Glue, `temp/` e `athena-results/` |
 
 Cada bucket precisa de **versioning habilitado** e **criptografia AES256** (SSE-S3).
 
@@ -93,18 +93,18 @@ Outros pré-requisitos:
 ## 4. Layout no S3
 
 ```
-s3://megusta-raw-us-east-1/
+s3://megusta-raw/
 ├── logs/<tag>/AAAA/MM/DD/HH/MMSS_<host>.log.gz     # Fluent Bit (gzip, um JSON por linha)
 │     tags: docker | nginx.access | nginx.error | app.project
 └── raw/megusta/<recurso>/ano=AAAA/mes=MM/dia=DD/<recurso>_<timestamp>.csv
       recursos: insumos | entradas-estoque | saidas-estoque | fornecedores
 
-s3://megusta-trusted-us-east-1/
+s3://megusta-trusted/
 ├── logs/year=.../month=.../day=.../hour=.../*.parquet # logs normalizados (gzip)
 ├── project-data/ano=<int>/mes=<int>/*.parquet      # dados de vendas (snappy)
 └── vendas/ano=<int>/mes=<int>/*.parquet            # legado (CSV na raiz do raw)
 
-s3://megusta-curated-us-east-1/
+s3://megusta-curated/
 ├── vendas_estado_mes/ano=.../mes=.../*.parquet
 ├── vendas_categoria_mes/ano=.../mes=.../*.parquet
 ├── vendas_cliente/estado=.../*.parquet
@@ -131,7 +131,7 @@ JSON) → grava **um CSV por recurso** no S3.
 
 | Variável | Default | Observação |
 |---|---|---|
-| `RAW_BUCKET` | — | `megusta-raw-us-east-1` |
+| `RAW_BUCKET` | — | `megusta-raw` |
 | `API_BASE_URL` | `http://<alb-dns>` | `var.api_base_url`; se vazio usa o ALB na porta 80 |
 | `API_LOGIN` / `API_PASSWORD` | `admin@megusta.com` / sensitive | devem ser de um usuário real do banco |
 | `RAW_PREFIX` | `raw/megusta` | prefixo das partições |
@@ -190,10 +190,10 @@ Todos usam `local.glue_role_arn`, database `megusta_datalake` e
 
 | Crawler | Alvo | Schedule (UTC) | Extra |
 |---|---|---|---|
-| `megusta-raw-crawler` | `s3://megusta-raw-us-east-1/` | `0 6 * * ? *` | cataloga o bucket inteiro |
-| `megusta-trusted-crawler` | `s3://megusta-trusted-us-east-1/` | `0 8 * * ? *` | |
-| `megusta-curated-crawler` | `s3://megusta-curated-us-east-1/` | `0 10 * * ? *` | |
-| `megusta-logs-crawler` | `s3://megusta-raw-us-east-1/logs/` | `0 */6 * * ? *` | `CombineCompatibleSchemas` |
+| `megusta-raw-crawler` | `s3://megusta-raw/` | `0 6 * * ? *` | cataloga o bucket inteiro |
+| `megusta-trusted-crawler` | `s3://megusta-trusted/` | `0 8 * * ? *` | |
+| `megusta-curated-crawler` | `s3://megusta-curated/` | `0 10 * * ? *` | |
+| `megusta-logs-crawler` | `s3://megusta-raw/logs/` | `0 */6 * * ? *` | `CombineCompatibleSchemas` |
 
 Ordem diária: Lambda 03:00 → raw 06:00 → trusted 08:00 → curated 10:00.
 
@@ -218,8 +218,8 @@ aws glue get-crawler --name megusta-raw-crawler --region us-east-1 \
 
 Todos: `glueetl`, `python_version=3`, `glue_version=4.0`, `max_retries=0`,
 `--enable-continuous-cloudwatch-log=true`, `--enable-metrics=true`,
-`--TempDir=s3://megusta-curated-us-east-1/temp/`.
-O script fica em `s3://megusta-curated-us-east-1/scripts/` e é enviado pelo Terraform
+`--TempDir=s3://megusta-curated/temp/`.
+O script fica em `s3://megusta-curated/scripts/` e é enviado pelo Terraform
 (`aws_s3_object` + `etag = filemd5(...)` — alterar o `.py` e rodar `apply` atualiza o S3).
 
 | Job | Workers | Timeout | Args próprios |
@@ -310,7 +310,7 @@ Também é possível rodar pelo console: **Glue → ETL jobs → selecionar → 
 | Nome | `megusta-analytics` |
 | `enforce_workgroup_configuration` | `true` (configurações do cliente são ignoradas) |
 | `bytes_scanned_cutoff_per_query` | **10 GiB** (query acima disso é cancelada) |
-| Resultados | `s3://megusta-curated-us-east-1/athena-results/` |
+| Resultados | `s3://megusta-curated/athena-results/` |
 | Criptografia dos resultados | `SSE_S3` |
 | Métricas | publicadas no CloudWatch |
 
@@ -337,7 +337,7 @@ que você roda uma vez se quiser que o Athena crie a tabela:
 1. Athena → Workgroup `megusta-analytics`.
 2. Database `megusta_datalake`.
 3. Cole a query e execute. Os resultados aparecem no painel e ficam em
-   `s3://megusta-curated-us-east-1/athena-results/`.
+   `s3://megusta-curated/athena-results/`.
 4. Para usar um modelo salvo: aba **Saved queries** → selecionar → **Run**.
 
 ### 9.4 Rodar pela CLI
@@ -452,7 +452,7 @@ aws lambda invoke --function-name megusta-export-estoque \
   --payload '{}' --region us-east-1 /tmp/lambda-out.json
 cat /tmp/lambda-out.json
 
-aws s3 ls s3://megusta-raw-us-east-1/raw/megusta/insumos/ --recursive
+aws s3 ls s3://megusta-raw/raw/megusta/insumos/ --recursive
 ```
 
 Esperado: um CSV por recurso, no caminho
@@ -463,7 +463,7 @@ Esperado: um CSV por recurso, no caminho
 ```bash
 aws glue start-job-run --job-name megusta-logs-bronze-to-silver --region us-east-1
 # acompanhar com get-job-run (seção 8.4)
-aws s3 ls s3://megusta-trusted-us-east-1/logs/ --recursive | head -5
+aws s3 ls s3://megusta-trusted/logs/ --recursive | head -5
 ```
 
 ### 11.4 Rodar o pipeline de vendas (na ordem)

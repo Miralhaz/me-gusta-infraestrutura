@@ -2,7 +2,7 @@
 # LAMBDA - EXPORT DE ESTOQUE PARA A CAMADA RAW (Bronze)
 # =============================================================================
 # Esta funcao chama a API REST do backend MeGusta (autenticando via POST /login)
-# e grava um CSV por recurso no bucket RAW (megusta-raw-us-east-1), no formato
+# e grava um CSV por recurso no bucket RAW (megusta-raw), no formato
 # de particoes que o Glue espera (ano=/mes=/dia=).
 #
 # POR QUE NAO CONECTA NO MYSQL DIRETO:

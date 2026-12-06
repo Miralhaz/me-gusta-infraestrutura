@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Manual de Homologação e Configuração da Infraestrutura — MeGusta</title>
+<style>
+@page { size: A4; margin: 20mm 17mm 18mm 17mm; }
+
+* { box-sizing: border-box; }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+body {
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 9.7pt;
+  line-height: 1.5;
+  color: #1b2530;
+  margin: 0;
+}
+
+p { margin: 0 0 7px; text-align: justify; }
+
+h1, h2, h3 { font-weight: 600; color: #10314f; }
+
+h1 {
+  font-size: 15.5pt;
+  margin: 0 0 12px;
+  padding-bottom: 5px;
+  border-bottom: 1.6px solid #10314f;
+  page-break-before: always;
+  page-break-after: avoid;
+}
+
+h2 {
+  font-size: 11.4pt;
+  margin: 16px 0 6px;
+  page-break-after: avoid;
+}
+
+h3 { font-size: 10pt; margin: 12px 0 5px; page-break-after: avoid; }
+
+a { color: #1f5f8b; text-decoration: none; }
+
+code, pre, kbd {
+  font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+
+code {
+  font-size: 8.8pt;
+  background: #eef2f6;
+  border: 1px solid #e0e7ee;
+  border-radius: 2px;
+  padding: 0 3px;
+}
+
+pre {
+  font-size: 8.1pt;
+  line-height: 1.42;
+  background: #f6f8fa;
+  border: 1px solid #e2e8ef;
+  border-left: 3px solid #2f6f9f;
+  border-radius: 2px;
+  padding: 7px 10px;
+  margin: 7px 0 9px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  page-break-inside: avoid;
+}
+
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 8.7pt;
+  margin: 6px 0 10px;
+  page-break-inside: avoid;
+}
+
+th, td {
+  border: 1px solid #cbd6e2;
+  padding: 3px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { background: #e9eff5; font-weight: 600; }
+
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+
+td code, th code { font-size: 8.2pt; }
+
+ul, ol { margin: 4px 0 9px; padding-left: 18px; }
+li { margin-bottom: 3px; }
+
+blockquote {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #2f6f9f;
+  background: #f2f6fa;
+}
+
+.note, .warn {
+  font-size: 9.2pt;
+  padding: 7px 11px;
+  margin: 9px 0 10px;
+  border-radius: 2px;
+  page-break-inside: avoid;
+}
+
+.note { background: #f2f6fa; border-left: 3px solid #2f6f9f; }
+.warn { background: #fdf1f0; border-left: 3px solid #b03a2e; }
+
+/* --- capa ------------------------------------------------------------- */
+.cover { page-break-after: always; padding-top: 34mm; }
+
+.cover-kicker {
+  font-size: 8.2pt;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #5a6b7d;
+}
+
+.cover h1.cover-title {
+  page-break-before: avoid;
+  border: 0;
+  font-size: 26pt;
+  line-height: 1.18;
+  margin: 8px 0 6px;
+  padding: 0;
+  color: #0d2a44;
+}
+
+.cover-sub {
+  font-size: 11pt;
+  color: #2f6f9f;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #cbd6e2;
+}
+
+table.meta { font-size: 9pt; }
+table.meta th { width: 26%; background: #f3f6f9; }
+
+.cover-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #f6f8fa;
+  border: 1px solid #e2e8ef;
+  font-size: 9pt;
+}
+.cover-note p { margin: 0 0 5px; text-align: left; }
+.cover-note p:last-child { margin: 0; }
+
+/* --- sumário ---------------------------------------------------------- */
+.toc-page { page-break-after: always; }
+.toc-title { font-size: 15.5pt; margin: 0 0 12px; border-bottom: 1.6px solid #10314f;
+             padding-bottom: 5px; }
+.toc-page .toc { column-count: 2; column-gap: 11mm; }
+.toc-page ul { list-style: none; padding-left: 0; margin: 0; }
+.toc-page .toc > ul > li { margin-top: 7px; font-weight: 600; font-size: 9.4pt;
+                           break-inside: avoid; }
+.toc-page ul ul { padding-left: 11px; margin: 2px 0 0; }
+.toc-page ul ul li { font-weight: 400; font-size: 8.7pt; margin: 1px 0; color: #33475b; }
+
+/* evita viúvas em blocos curtos */
+h2 + p, h2 + table, h2 + pre { page-break-before: avoid; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <div class="cover-kicker">Documento técnico · uso interno</div>
+  <h1 class="cover-title">Manual de Homologação e Configuração da Infraestrutura</h1>
+  <div class="cover-sub">MeGusta · AWS us-east-1 · Docker Swarm · JMeter</div>
+
+  <table class="meta">
+    <tr><th>Versão</th><td>1.2</td></tr>
+    <tr><th>Data</th><td>28 de novembro de 2026</td></tr>
+    <tr><th>Repositório</th><td><code>me-gusta-infraestrutura</code> (branch <code>main</code>)</td></tr>
+    <tr><th>Abrangência</th><td>Provisionamento AWS, implantação do stack no Swarm, consumer de e-mail/RabbitMQ, teste de carga, Data Lake (Glue/Athena) e backup do MySQL</td></tr>
+    <tr><th>Público</th><td>Administrador de infraestrutura com acesso à conta AWS do projeto</td></tr>
+  </table>
+
+  <div class="cover-note">
+    <p><strong>Ambiente de referência</strong></p>
+    <p>Região <code>us-east-1</code>, VPC <code>10.0.0.0/24</code>, 7 instâncias EC2, 1 Application Load Balancer,
+    1 NAT Gateway e stack Docker Swarm <code>megusta</code> com 5 serviços. Os comandos foram validados nesse
+    ambiente; nomes de recursos, zonas e faixas de IP são fixos no código Terraform.</p>
+  </div>
+</div>
+<div class="toc-page">
+<h2 class="toc-title">Sumário</h2>
+<div class="toc">
+<ul>
+<li><a href="#1-escopo-e-convencoes">1. Escopo e convenções</a><ul>
+<li><a href="#11-convencoes">1.1 Convenções</a></li>
+<li><a href="#12-mapa-de-arquivos">1.2 Mapa de arquivos</a></li>
+</ul>
+</li>
+<li><a href="#2-arquitetura-do-ambiente">2. Arquitetura do ambiente</a><ul>
+<li><a href="#21-topologia">2.1 Topologia</a></li>
+<li><a href="#22-caminho-da-requisicao">2.2 Caminho da requisição</a></li>
+<li><a href="#23-servicos-do-stack">2.3 Serviços do stack</a></li>
+<li><a href="#24-portas-e-security-groups">2.4 Portas e Security Groups</a></li>
+<li><a href="#25-credenciais-e-arquivos-sensiveis">2.5 Credenciais e arquivos sensíveis</a></li>
+</ul>
+</li>
+<li><a href="#3-pre-requisitos">3. Pré-requisitos</a><ul>
+<li><a href="#31-estacao-de-trabalho">3.1 Estação de trabalho</a></li>
+<li><a href="#32-recursos-que-precisam-existir-antes-do-apply">3.2 Recursos que precisam existir antes do apply</a></li>
+</ul>
+</li>
+<li><a href="#4-etapa-1-provisionamento-da-aws">4. Etapa 1 — Provisionamento da AWS</a><ul>
+<li><a href="#41-variaveis">4.1 Variáveis</a></li>
+<li><a href="#42-aplicacao">4.2 Aplicação</a></li>
+<li><a href="#43-outputs">4.3 Outputs</a></li>
+<li><a href="#44-verificacoes-imediatas">4.4 Verificações imediatas</a></li>
+</ul>
+</li>
+<li><a href="#5-etapa-2-acesso-e-transferencia-para-o-bastion-a">5. Etapa 2 — Acesso e transferência para o bastion-a</a><ul>
+<li><a href="#51-acesso">5.1 Acesso</a></li>
+<li><a href="#52-envio-da-chave-e-da-pasta-config">5.2 Envio da chave e da pasta config/</a></li>
+<li><a href="#53-preparacao-da-sessao">5.3 Preparação da sessão</a></li>
+</ul>
+</li>
+<li><a href="#6-etapa-3-inicializacao-do-swarm-e-primeiro-deploy">6. Etapa 3 — Inicialização do Swarm e primeiro deploy</a><ul>
+<li><a href="#61-configuracao-do-consumer-configenv">6.1 Configuração do consumer (config/.env)</a></li>
+<li><a href="#62-deploy">6.2 Deploy</a></li>
+<li><a href="#63-estado-esperado-apos-o-deploy">6.3 Estado esperado após o deploy</a></li>
+</ul>
+</li>
+<li><a href="#7-etapa-4-join-dos-nos-e-labels">7. Etapa 4 — Join dos nós e labels</a><ul>
+<li><a href="#71-inventario-de-ips">7.1 Inventário de IPs</a></li>
+<li><a href="#72-variaveis-no-bastion-a">7.2 Variáveis no bastion-a</a></li>
+<li><a href="#73-segundo-manager">7.3 Segundo manager</a></li>
+<li><a href="#74-workers">7.4 Workers</a></li>
+<li><a href="#75-conferencia">7.5 Conferência</a></li>
+<li><a href="#76-labels">7.6 Labels</a></li>
+</ul>
+</li>
+<li><a href="#8-etapa-5-verificacao-do-stack">8. Etapa 5 — Verificação do stack</a><ul>
+<li><a href="#81-servicos-e-tasks">8.1 Serviços e tasks</a></li>
+<li><a href="#82-saude-interna-rede-overlay">8.2 Saúde interna (rede overlay)</a></li>
+<li><a href="#83-banco-e-broker">8.3 Banco e broker</a></li>
+</ul>
+</li>
+<li><a href="#9-etapa-6-endpoint-publico-e-smoke-tests">9. Etapa 6 — Endpoint público e smoke tests</a><ul>
+<li><a href="#91-disponibilidade">9.1 Disponibilidade</a></li>
+<li><a href="#92-targets-do-alb">9.2 Targets do ALB</a></li>
+<li><a href="#93-cadastro-ponta-a-ponta">9.3 Cadastro ponta a ponta</a></li>
+</ul>
+</li>
+<li><a href="#10-etapa-7-consumer-de-e-mail-e-rabbitmq">10. Etapa 7 — Consumer de e-mail e RabbitMQ</a><ul>
+<li><a href="#101-contrato">10.1 Contrato</a></li>
+<li><a href="#102-verificacao">10.2 Verificação</a></li>
+<li><a href="#103-publicacao-de-teste">10.3 Publicação de teste</a></li>
+<li><a href="#104-interface-do-rabbitmq-sem-expor-porta-publica">10.4 Interface do RabbitMQ (sem expor porta pública)</a></li>
+</ul>
+</li>
+<li><a href="#11-etapa-8-teste-de-carga">11. Etapa 8 — Teste de carga</a><ul>
+<li><a href="#111-modelo-de-carga">11.1 Modelo de carga</a></li>
+<li><a href="#112-execucao">11.2 Execução</a></li>
+<li><a href="#113-evidencias-e-dashboard">11.3 Evidências e dashboard</a></li>
+<li><a href="#114-analise">11.4 Análise</a></li>
+<li><a href="#115-persistencia-e-limpeza">11.5 Persistência e limpeza</a></li>
+<li><a href="#116-criterios-de-aceite-e-linha-de-base">11.6 Critérios de aceite e linha de base</a></li>
+</ul>
+</li>
+<li><a href="#12-data-lake-etl-glue-e-athena">12. Data Lake: ETL, Glue e Athena</a><ul>
+<li><a href="#121-pipeline-e-ordem">12.1 Pipeline e ordem</a></li>
+<li><a href="#122-pre-requisitos">12.2 Pré-requisitos</a></li>
+<li><a href="#123-ingestao-pela-lambda">12.3 Ingestão pela Lambda</a></li>
+<li><a href="#124-crawlers">12.4 Crawlers</a></li>
+<li><a href="#125-jobs-glue">12.5 Jobs Glue</a></li>
+<li><a href="#126-athena">12.6 Athena</a></li>
+<li><a href="#127-catalogo-e-tabelas">12.7 Catálogo e tabelas</a></li>
+</ul>
+</li>
+<li><a href="#13-operacao">13. Operação</a><ul>
+<li><a href="#131-atualizacao-do-stack">13.1 Atualização do stack</a></li>
+<li><a href="#132-diagnostico">13.2 Diagnóstico</a></li>
+<li><a href="#133-registry-local">13.3 Registry local</a></li>
+<li><a href="#134-manutencao-de-no-e-disco">13.4 Manutenção de nó e disco</a></li>
+<li><a href="#135-encerramento-do-ambiente">13.5 Encerramento do ambiente</a></li>
+</ul>
+</li>
+<li><a href="#14-falhas-conhecidas">14. Falhas conhecidas</a></li>
+<li><a href="#15-backup-e-recuperacao">15. Backup e recuperação</a><ul>
+<li><a href="#151-instalacao-unica">15.1 Instalação única</a></li>
+<li><a href="#152-agendamento">15.2 Agendamento</a></li>
+<li><a href="#153-copia-na-estacao-local-windows">15.3 Cópia na estação (LOCAL / Windows)</a></li>
+<li><a href="#154-verificacao-de-integridade">15.4 Verificação de integridade</a></li>
+<li><a href="#155-restauracao-e-rto">15.5 Restauração e RTO</a></li>
+<li><a href="#156-monitoramento-retencao-e-politica">15.6 Monitoramento, retenção e política</a></li>
+</ul>
+</li>
+<li><a href="#anexo-a-checklist-de-homologacao">Anexo A — Checklist de homologação</a></li>
+</ul>
+</div>
+
+</div>
+<h1 id="1-escopo-e-convencoes">1. Escopo e convenções</h1>
+<p>Este manual descreve, na ordem de execução, o caminho completo para colocar o ambiente MeGusta no ar na AWS
+do projeto e homologá-lo: provisionamento por OpenTofu, configuração do Docker Swarm, deploy do stack,
+verificação do consumer de alertas, teste de carga com JMeter, limpeza dos dados gerados e backup do MySQL.</p>
+<p>Não faz parte do escopo: alteração do código das aplicações e alta disponibilidade do broker/banco — o ambiente
+usa um broker RabbitMQ único e um MySQL single-instance por decisão de arquitetura. O Data Lake (ETL, Glue e
+Athena) é operado na seção 12; o backup na seção 15. Detalhes de schema e divergências de modelagem permanecem
+em <code>config/README-glue-athena.md</code>.</p>
+<h2 id="11-convencoes">1.1 Convenções</h2>
+<table>
+<thead>
+<tr>
+<th>Marca</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>LOCAL</strong></td>
+<td>Estação de trabalho do operador, com o repositório clonado, credenciais AWS e a chave SSH privada</td>
+</tr>
+<tr>
+<td><strong>BASTION</strong></td>
+<td><code>megusta-prod-us1-bastion-host-a</code>, sessão como <code>root</code> (<code>sudo su -</code>)</td>
+</tr>
+<tr>
+<td><code>&lt;...&gt;</code></td>
+<td>Valor a substituir; vem de um <code>tofu output</code>, do console AWS ou da saída do próprio comando</td>
+</tr>
+<tr>
+<td>Etapa</td>
+<td>Bloco sequencial; a ordem entre etapas é obrigatória</td>
+</tr>
+</tbody>
+</table>
+<p>A ordem das etapas 1 a 6 é obrigatória: o deploy do stack (etapa 3) roda antes do join dos nós (etapa 4)
+e deixa os serviços em <code>Pending</code> até que os labels existam. Isso é esperado, não é falha.</p>
+<h2 id="12-mapa-de-arquivos">1.2 Mapa de arquivos</h2>
+<table>
+<thead>
+<tr>
+<th>Caminho</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Terraform-full/</code></td>
+<td>Provisionamento AWS (rede, computação, storage, Glue, Lambda, monitoramento)</td>
+</tr>
+<tr>
+<td><code>Terraform-full/terraform.tfvars</code></td>
+<td>Variáveis do ambiente — <strong>não versionado</strong></td>
+</tr>
+<tr>
+<td><code>Terraform-full/terraform.tfstate</code></td>
+<td>Estado do OpenTofu — <strong>não versionado nem descartável</strong></td>
+</tr>
+<tr>
+<td><code>Terraform-full/megusta-key</code></td>
+<td>Chave SSH privada das instâncias — <strong>não versionada</strong></td>
+</tr>
+<tr>
+<td><code>config/</code></td>
+<td>Scripts de deploy, compose do stack, Dockerfiles, assets e <code>.env</code></td>
+</tr>
+<tr>
+<td><code>config/docker/docker-compose.yml</code></td>
+<td>Definição dos 5 serviços, redes, volumes e placement</td>
+</tr>
+<tr>
+<td><code>config/.env</code></td>
+<td>Credenciais SMTP/SES do consumer — <strong>não versionado</strong></td>
+</tr>
+<tr>
+<td><code>config/loadtest/</code></td>
+<td>Plano JMeter, scripts de carga, análise e manutenção do banco</td>
+</tr>
+</tbody>
+</table>
+<h1 id="2-arquitetura-do-ambiente">2. Arquitetura do ambiente</h1>
+<h2 id="21-topologia">2.1 Topologia</h2>
+<table>
+<thead>
+<tr>
+<th>Nó</th>
+<th>Tipo</th>
+<th>Subnet</th>
+<th>Papel no Swarm</th>
+<th>Serviços</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>megusta-prod-us1-bastion-host-a</code></td>
+<td>t3.medium</td>
+<td>pública (az-a)</td>
+<td>manager leader</td>
+<td>registry local <code>:5000</code>, build das imagens</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-bastion-host-b</code></td>
+<td>t3.medium</td>
+<td>pública (az-b)</td>
+<td>manager</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-web-a</code></td>
+<td>t3.small</td>
+<td>privada (az-a)</td>
+<td>worker <code>role=web</code></td>
+<td>frontend (1 réplica)</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-web-b</code></td>
+<td>t3.small</td>
+<td>privada (az-b)</td>
+<td>worker <code>role=web</code></td>
+<td>frontend (1 réplica)</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-backend-a</code></td>
+<td>t3.medium</td>
+<td>privada (az-a)</td>
+<td>worker <code>role=backend</code></td>
+<td>backend + consumer</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-backend-b</code></td>
+<td>t3.medium</td>
+<td>privada (az-b)</td>
+<td>worker <code>role=backend</code></td>
+<td>backend + consumer</td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-database-a</code></td>
+<td>t3.medium</td>
+<td>privada (az-a)</td>
+<td>worker <code>role=database</code></td>
+<td>MySQL (1 réplica)</td>
+</tr>
+</tbody>
+</table>
+<p>O RabbitMQ não tem nó dedicado: sobe 1 réplica em qualquer worker (<code>node.role == worker</code>), com volume
+próprio. Apenas os bastions têm IP público e recebem SSH da internet; os workers só aceitam SSH a partir
+do security group do bastion. Todo tráfego de saída dos nós privados passa pelo NAT Gateway.</p>
+<h2 id="22-caminho-da-requisicao">2.2 Caminho da requisição</h2>
+<pre><code class="language-text">navegador / JMeter
+      |
+      v
+ALB  megusta-prod-us1-alb  :80  (target group HTTP :80, health check GET /health a cada 30 s)
+      |
+      v
+nginx do host em web-a / web-b  :80  (user_data)
+      |  proxy_pass http://127.0.0.1:8080
+      v
+container frontend (nginx)  :8080 publicado em modo host
+      |  /api/*  -&gt;  http://backend:8080  (rede overlay megusta-net, prefixo /api removido)
+      v
+backend Spring Boot (2 réplicas)
+      |  jdbc:mysql://database:3306/megusta
+      v
+MySQL (database-a)
+</code></pre>
+<p>O <code>/health</code> é servido pelo <code>location /health</code> do nginx do container frontend; o nginx do host apenas
+encaminha toda requisição (<code>location /</code>) para <code>127.0.0.1:8080</code>. O backend não expõe <code>/health</code>. O consumer
+não publica porta: consome a fila <code>megusta.email.alertas</code> e envia e-mail por SMTP.</p>
+<h2 id="23-servicos-do-stack">2.3 Serviços do stack</h2>
+<table>
+<thead>
+<tr>
+<th>Serviço</th>
+<th>Réplicas</th>
+<th>Placement</th>
+<th>Porta</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>megusta_frontend</code></td>
+<td>2</td>
+<td><code>node.labels.role == web</code></td>
+<td>host <code>:8080</code> (container <code>:80</code>)</td>
+<td>SPA + reverse proxy <code>/api</code></td>
+</tr>
+<tr>
+<td><code>megusta_backend</code></td>
+<td>2</td>
+<td><code>node.labels.role == backend</code></td>
+<td>interna <code>:8080</code></td>
+<td>publica alertas no RabbitMQ</td>
+</tr>
+<tr>
+<td><code>megusta_consumer</code></td>
+<td>2</td>
+<td><code>node.labels.role == backend</code></td>
+<td>—</td>
+<td>consome fila e envia e-mail</td>
+</tr>
+<tr>
+<td><code>megusta_database</code></td>
+<td>1</td>
+<td><code>node.labels.role == database</code> (worker)</td>
+<td>overlay <code>:3306</code></td>
+<td>sem porta publicada no host</td>
+</tr>
+<tr>
+<td><code>megusta_rabbitmq</code></td>
+<td>1</td>
+<td><code>node.role == worker</code></td>
+<td>overlay <code>:5672</code> e <code>:15672</code></td>
+<td>broker único</td>
+</tr>
+</tbody>
+</table>
+<p>Rede: <code>megusta-net</code> (overlay, <code>attachable: true</code>). Volumes: <code>megusta_rabbitmq_data</code>, <code>megusta_rabbitmq_logs</code>,
+<code>megusta_mysql_data</code>.</p>
+<h2 id="24-portas-e-security-groups">2.4 Portas e Security Groups</h2>
+<table>
+<thead>
+<tr>
+<th>Origem</th>
+<th>Destino</th>
+<th>Porta</th>
+<th>Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bastion_allowed_cidr</code></td>
+<td>bastions</td>
+<td>22/TCP</td>
+<td>SSH administrativo</td>
+</tr>
+<tr>
+<td>internet</td>
+<td>ALB</td>
+<td>80 e 443/TCP</td>
+<td>acesso público</td>
+</tr>
+<tr>
+<td>internet</td>
+<td>web-a / web-b</td>
+<td>80 e 443/TCP</td>
+<td>tráfego do ALB</td>
+</tr>
+<tr>
+<td>SG do bastion</td>
+<td>todos os nós</td>
+<td>22/TCP</td>
+<td>SSH do operador para os workers</td>
+</tr>
+<tr>
+<td>SG do web</td>
+<td>backends</td>
+<td>8080/TCP</td>
+<td>chamadas da API</td>
+</tr>
+<tr>
+<td>SG do backend</td>
+<td>database-a</td>
+<td>3306/TCP</td>
+<td>MySQL</td>
+</tr>
+<tr>
+<td>nós do Swarm (CIDR da VPC)</td>
+<td>nós do Swarm</td>
+<td>2377/TCP, 7946/TCP+UDP, 4789/UDP</td>
+<td>join, gossip e overlay VXLAN</td>
+</tr>
+<tr>
+<td>CIDR da VPC</td>
+<td>bastion-a</td>
+<td>5000/TCP</td>
+<td>registry local de imagens</td>
+</tr>
+<tr>
+<td>SG do backend (self)</td>
+<td>backend</td>
+<td>5672, 5671, 15672, 25672, 4369</td>
+<td>RabbitMQ (AMQP, UI, Erlang)</td>
+</tr>
+</tbody>
+</table>
+<p>O consumer usa a mesma rede overlay do broker; não há regra de security group específica para ele.</p>
+<h2 id="25-credenciais-e-arquivos-sensiveis">2.5 Credenciais e arquivos sensíveis</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Onde fica</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Senha do MySQL</td>
+<td><code>config/docker/docker-compose.yml</code></td>
+<td>laboratório: <code>megusta_admin</code> / <code>sptech</code>, base <code>megusta</code></td>
+</tr>
+<tr>
+<td>Usuário do RabbitMQ</td>
+<td><code>config/docker/docker-compose.yml</code></td>
+<td><code>admin</code> / <code>admin</code>, vhost <code>/</code></td>
+</tr>
+<tr>
+<td>Credenciais SMTP</td>
+<td><code>config/.env</code> (permissão <code>600</code>)</td>
+<td>fora do versionamento; entram no container como <code>MAIL_*</code></td>
+</tr>
+<tr>
+<td>Chave SSH</td>
+<td><code>Terraform-full/megusta-key</code> (permissão <code>400</code>)</td>
+<td>não versionada; cópia no bastion-a</td>
+</tr>
+<tr>
+<td>Estado do OpenTofu</td>
+<td><code>Terraform-full/terraform.tfstate</code></td>
+<td>sem backend remoto; não descartar</td>
+</tr>
+</tbody>
+</table>
+<div class="warn"><strong>Atenção.</strong> Não há backend remoto de state: o <code>terraform.tfstate</code> é a
+única fonte de verdade. Faça backup antes de qualquer apply e nunca o apague para “recomeçar” — sem state, o
+destroy deixa recursos órfãos na conta.</div>
+
+<h1 id="3-pre-requisitos">3. Pré-requisitos</h1>
+<h2 id="31-estacao-de-trabalho">3.1 Estação de trabalho</h2>
+<table>
+<thead>
+<tr>
+<th>Ferramenta</th>
+<th>Versão mínima</th>
+<th>Verificação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenTofu</td>
+<td>1.5</td>
+<td><code>tofu version</code></td>
+</tr>
+<tr>
+<td>AWS CLI v2</td>
+<td>2.x</td>
+<td><code>aws --version</code></td>
+</tr>
+<tr>
+<td>OpenSSH</td>
+<td>8.x</td>
+<td><code>ssh -V</code></td>
+</tr>
+<tr>
+<td>Git</td>
+<td>2.x</td>
+<td><code>git --version</code></td>
+</tr>
+</tbody>
+</table>
+<p>As credenciais do laboratório AWS Academy expiram. Renove-as antes de cada sessão de apply:</p>
+<pre><code class="language-bash">aws configure                      # Access Key ID, Secret Access Key, região us-east-1
+aws configure set aws_session_token &quot;&lt;SESSION_TOKEN&gt;&quot;
+aws sts get-caller-identity        # confirma conta e credencial ativa
+</code></pre>
+<h2 id="32-recursos-que-precisam-existir-antes-do-apply">3.2 Recursos que precisam existir antes do apply</h2>
+<ol>
+<li><strong>Buckets S3</strong> — o Terraform os consome como <em>data sources</em> (a política da conta bloqueia criação via IaC).
+   Crie os quatro, com versionamento e criptografia AES256. No bucket de backup, versionamento, AES256 e
+   retenção também são gerenciados por <code>Terraform-full/storage.tf</code> (seção 15):</li>
+</ol>
+<pre><code class="language-bash">for b in megusta-raw megusta-trusted megusta-curated megusta-backup; do
+  aws s3api create-bucket --bucket &quot;$b&quot; --region us-east-1 || true
+  aws s3api put-bucket-versioning --bucket &quot;$b&quot; --versioning-configuration Status=Enabled
+  aws s3api put-bucket-encryption --bucket &quot;$b&quot; \
+    --server-side-encryption-configuration '{&quot;Rules&quot;:[{&quot;ApplyServerSideEncryptionByDefault&quot;:{&quot;SSEAlgorithm&quot;:&quot;AES256&quot;}}]}'
+done
+</code></pre>
+<ol start="2">
+<li>
+<p><strong>Par de chaves SSH</strong> — <code>Terraform-full/megusta-key</code> (privada) e <code>megusta-key.pub</code> (pública). O Terraform
+   registra a pública na AWS; a privada é usada no acesso e enviada ao bastion para alcançar os workers.</p>
+</li>
+<li>
+<p><strong>Instance profile</strong> — <code>LabInstanceProfile</code> precisa existir na conta (fornecido pelo laboratório).</p>
+</li>
+<li>
+<p><strong>Repositórios das aplicações</strong> — <code>Miralhaz/me-gusta-frontend</code>, <code>me-gusta-backend</code>, <code>me-gusta-database</code>
+   e <code>me-gusta-microsservico</code> devem estar acessíveis por HTTPS (públicos). O build roda no bastion-a.</p>
+</li>
+</ol>
+<h1 id="4-etapa-1-provisionamento-da-aws">4. Etapa 1 — Provisionamento da AWS</h1>
+<h2 id="41-variaveis">4.1 Variáveis</h2>
+<pre><code class="language-bash">cd me-gusta-infraestrutura/Terraform-full
+cp terraform.tfvars.example terraform.tfvars
+</code></pre>
+<p>Conteúdo mínimo do <code>terraform.tfvars</code>:</p>
+<pre><code class="language-hcl">bastion_allowed_cidr      = &quot;&lt;SEU_IP&gt;/32&quot;
+db_root_password          = &quot;&lt;senha_root_do_mysql&gt;&quot;
+db_password               = &quot;&lt;senha_do_usuario_mysql&gt;&quot;
+glue_service_role_arn     = &quot;arn:aws:iam::&lt;ACCOUNT_ID&gt;:role/LabRole&quot;
+public_key_path           = &quot;./megusta-key.pub&quot;
+lab_instance_profile_name = &quot;LabInstanceProfile&quot;
+sns_email                 = &quot;&lt;email_para_alarmes&gt;&quot;
+api_login                 = &quot;admin@megusta.com&quot;
+api_password              = &quot;&lt;senha_de_um_usuario_valido_da_api&gt;&quot;
+enable_ses_email_identity = false
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Efeito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bastion_allowed_cidr</code></td>
+<td>faixa liberada para SSH nos bastions; use o IP do operador com <code>/32</code></td>
+</tr>
+<tr>
+<td><code>db_root_password</code>, <code>db_password</code>, <code>db_name</code>, <code>db_user</code></td>
+<td>exigidas pelo módulo; o container MySQL do stack usa as credenciais do compose</td>
+</tr>
+<tr>
+<td><code>public_key_path</code></td>
+<td>chave pública registrada como key pair <code>megusta-prod-us1-key</code></td>
+</tr>
+<tr>
+<td><code>lab_instance_profile_name</code></td>
+<td>instance profile de todas as instâncias</td>
+</tr>
+<tr>
+<td><code>sns_email</code></td>
+<td>assinatura do tópico SNS dos alarmes do CloudWatch (requer confirmação por e-mail)</td>
+</tr>
+<tr>
+<td><code>api_login</code>, <code>api_password</code></td>
+<td>credenciais usadas pela Lambda de export no <code>POST /login</code></td>
+</tr>
+<tr>
+<td><code>enable_ses_email_identity</code></td>
+<td><code>false</code> no AWS Academy (a role bloqueia gestão do SES); o envio usa SMTP</td>
+</tr>
+<tr>
+<td><code>ses_email_identities</code></td>
+<td>identidades verificadas no SES, quando <code>enable_ses_email_identity = true</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="42-aplicacao">4.2 Aplicação</h2>
+<pre><code class="language-bash">tofu init
+tofu validate
+tofu plan -out=tfplan
+tofu apply tfplan
+</code></pre>
+<p>Tempo típico: 6 a 10 minutos. O <code>apply</code> cria VPC, 7 subnets, Internet Gateway, NAT Gateway + EIP, 7 instâncias,
+EFS (mount targets nas subnets web), ALB + target group, tópico SNS, dashboard e alarmes CloudWatch, database
+do Glue Catalog, crawlers, jobs, workgroup do Athena e a função Lambda de export.</p>
+<p>Alterações em <code>user_data</code>, tipo de instância ou disco <strong>recriam</strong> a instância. Os dois bastions são recriados
+quando o <code>user_data</code> muda — nesse caso, o IP público e os arquivos enviados precisam ser refeitos (etapa 2).</p>
+<h2 id="43-outputs">4.3 Outputs</h2>
+<pre><code class="language-bash">tofu output
+tofu output -raw bastion_host_a_public_ip
+tofu output -raw alb_dns_name
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bastion_host_a_public_ip</code></td>
+<td>acesso SSH e túneis</td>
+</tr>
+<tr>
+<td><code>bastion_host_b_public_ip</code></td>
+<td>acesso alternativo ao segundo manager</td>
+</tr>
+<tr>
+<td><code>alb_dns_name</code></td>
+<td>endereço público da aplicação e alvo do teste de carga</td>
+</tr>
+<tr>
+<td><code>web_server_a_private_ip</code>, <code>web_server_b_private_ip</code></td>
+<td>join dos workers web</td>
+</tr>
+<tr>
+<td><code>backend_a_private_ip</code>, <code>backend_b_private_ip</code></td>
+<td>join dos workers backend</td>
+</tr>
+<tr>
+<td><code>database_a_private_ip</code></td>
+<td>join do worker de banco</td>
+</tr>
+<tr>
+<td><code>sns_topic_arn</code></td>
+<td>verificação da assinatura de e-mail dos alarmes</td>
+</tr>
+<tr>
+<td><code>lambda_export_function_name</code></td>
+<td>invocação manual da Lambda</td>
+</tr>
+</tbody>
+</table>
+<p>O IP privado do bastion-b não é exposto como output; obtenha-o no console EC2 (Private IPv4) ou pelo
+inventário da etapa 4.</p>
+<h2 id="44-verificacoes-imediatas">4.4 Verificações imediatas</h2>
+<pre><code class="language-bash"># assinatura do SNS: deve estar &quot;confirmed&quot;, não &quot;PendingConfirmation&quot;
+aws sns list-subscriptions-by-topic --region us-east-1 \
+  --topic-arn &quot;$(tofu output -raw sns_topic_arn)&quot; \
+  --query 'Subscriptions[].SubscriptionArn' --output text
+</code></pre>
+<p>O e-mail de confirmação do SNS chega em <code>sns_email</code>. Sem a confirmação, os alarmes do CloudWatch não notificam.</p>
+<div class="note">As instâncias executam <code>user_data</code> no primeiro boot (hostname, Docker, Docker Compose,
+AWS CLI, Fluent Bit, nginx). Aguarde a conclusão antes de qualquer deploy.</div>
+
+<h1 id="5-etapa-2-acesso-e-transferencia-para-o-bastion-a">5. Etapa 2 — Acesso e transferência para o bastion-a</h1>
+<h2 id="51-acesso">5.1 Acesso</h2>
+<pre><code class="language-bash">chmod 400 Terraform-full/megusta-key
+BASTION_A_IP=$(tofu -chdir=Terraform-full output -raw bastion_host_a_public_ip)
+ssh -i Terraform-full/megusta-key ubuntu@$BASTION_A_IP
+</code></pre>
+<h2 id="52-envio-da-chave-e-da-pasta-config">5.2 Envio da chave e da pasta <code>config/</code></h2>
+<p><strong>LOCAL</strong>, na raiz do repositório:</p>
+<pre><code class="language-bash">scp -i Terraform-full/megusta-key Terraform-full/megusta-key ubuntu@$BASTION_A_IP:/home/ubuntu/
+scp -r -i Terraform-full/megusta-key config ubuntu@$BASTION_A_IP:/home/ubuntu/
+</code></pre>
+<p>A chave no bastion é necessária para o SSH nos workers privados (o security group só aceita SSH vindo do
+bastion). A pasta <code>config/</code> não está publicada no GitHub; o <code>scp</code> é o único caminho.</p>
+<h2 id="53-preparacao-da-sessao">5.3 Preparação da sessão</h2>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">sudo su -
+cd /home/ubuntu/config
+chmod +x *.sh
+./fix-eol.sh                  # normaliza CRLF -&gt; LF em scripts, Dockerfiles e configs
+cloud-init status --wait      # aguarda o user_data terminar
+docker version --format '{{.Server.Version}}'
+docker compose version || docker-compose --version
+</code></pre>
+<div class="warn"><strong>CRLF.</strong> Arquivos editados no Windows chegam com <code>\r\n</code> e quebram de duas
+formas: <code>bad interpreter: /bin/bash^M</code> ao executar scripts e falha silenciosa de build nos
+<code>*.Dockerfile</code> (sintoma: quase tudo em <code>0/N</code> e só o RabbitMQ <code>1/1</code>). Use
+transferência em modo binário e rode <code>./fix-eol.sh</code> após qualquer envio.</div>
+
+<h1 id="6-etapa-3-inicializacao-do-swarm-e-primeiro-deploy">6. Etapa 3 — Inicialização do Swarm e primeiro deploy</h1>
+<h2 id="61-configuracao-do-consumer-configenv">6.1 Configuração do consumer (<code>config/.env</code>)</h2>
+<p>O <code>deploy-swarm.sh</code> aborta antes do build se as variáveis obrigatórias do consumer não estiverem definidas.
+Crie o arquivo antes do primeiro deploy:</p>
+<pre><code class="language-bash">cd /home/ubuntu/config
+cp .env.example .env
+chmod 600 .env
+nano .env
+</code></pre>
+<p>Configuração SMTP (padrão do laboratório):</p>
+<pre><code class="language-dotenv">MAIL_TRANSPORT=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USERNAME=&lt;conta_que_envia@gmail.com&gt;
+SMTP_PASSWORD=&lt;senha_de_app&gt;
+SMTP_FROM=&lt;conta_que_envia@gmail.com&gt;
+SMTP_AUTH=true
+SMTP_STARTTLS=true
+SMTP_SSL=false
+ALERTA_EMAIL_TO=&lt;destinatario_de_teste&gt;
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Obrigatória</th>
+<th>Observação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MAIL_TRANSPORT</code></td>
+<td>sim</td>
+<td><code>smtp</code> no AWS Academy; <code>ses</code> só em conta com permissão de SES</td>
+</tr>
+<tr>
+<td><code>SMTP_HOST</code></td>
+<td>sim</td>
+<td>ex.: <code>smtp.gmail.com</code>, <code>smtp.office365.com</code></td>
+</tr>
+<tr>
+<td><code>SMTP_PORT</code></td>
+<td>não</td>
+<td>padrão <code>587</code>; use <code>465</code> apenas com <code>SMTP_SSL=true</code></td>
+</tr>
+<tr>
+<td><code>SMTP_USERNAME</code></td>
+<td>sim¹</td>
+<td>conta autenticada no servidor SMTP</td>
+</tr>
+<tr>
+<td><code>SMTP_PASSWORD</code></td>
+<td>sim¹</td>
+<td>no Gmail, senha de app (a senha da conta não funciona)</td>
+</tr>
+<tr>
+<td><code>SMTP_FROM</code></td>
+<td>sim</td>
+<td>remetente exibido; normalmente igual ao usuário</td>
+</tr>
+<tr>
+<td><code>ALERTA_EMAIL_TO</code></td>
+<td>não</td>
+<td>redireciona todos os alertas para um endereço; deixar vazio em produção</td>
+</tr>
+</tbody>
+</table>
+<p>¹ Obrigatória apenas quando <code>SMTP_AUTH=true</code>.</p>
+<p>Senhas com <code>$</code>, <code>#</code> ou espaço devem ir entre aspas simples: <code>SMTP_PASSWORD='abcd efgh ijkl mnop'</code>.</p>
+<h2 id="62-deploy">6.2 Deploy</h2>
+<p><strong>BASTION</strong>, em <code>/home/ubuntu/config</code>, como root:</p>
+<pre><code class="language-bash">./deploy-swarm.sh --rebuild --sync-github
+</code></pre>
+<p>O script executa, nesta ordem:</p>
+<ol>
+<li>valida Docker, Docker Compose e o arquivo <code>docker/docker-compose.yml</code>;</li>
+<li>inicializa o Swarm no bastion-a como manager leader (se ainda não estiver ativo);</li>
+<li>grava <code>insecure-registries</code> em <code>/etc/docker/daemon.json</code>, reinicia o Docker e sobe o registry local na
+   porta <code>5000</code> (dados em <code>/opt/megusta/registry</code>);</li>
+<li>emite e imprime os tokens de join;</li>
+<li>clona/atualiza os 4 repositórios em <code>/opt/megusta/src</code> (<code>--sync-github</code>);</li>
+<li>valida as variáveis do consumer e aborta antes do build se faltar alguma;</li>
+<li>copia <code>Dockerfile</code>, <code>nginx.conf</code> e assets de <code>config/docker/</code> para os repositórios e aplica o patch
+   transitório <code>config/patches/consumer-email.patch</code> quando o consumer do repositório ainda é a versão
+   WhatsApp (o patch força rebuild da imagem);</li>
+<li>constrói e publica as 5 imagens em <code>&lt;IP_PRIVADO_MANAGER&gt;:5000</code>;</li>
+<li>aponta o compose para as imagens do registry e executa <code>docker stack deploy</code> do stack <code>megusta</code>.</li>
+</ol>
+<p>Acompanhe a saída até o final. O script imprime os dois tokens de join:</p>
+<pre><code class="language-text">Manager: SWMTKN-1-...
+Worker:  SWMTKN-1-...
+Manager IP (privado): 10.0.0.x
+Registry: http://10.0.0.x:5000
+</code></pre>
+<p>Anote os quatro valores: são usados na etapa 4.</p>
+<h2 id="63-estado-esperado-apos-o-deploy">6.3 Estado esperado após o deploy</h2>
+<pre><code class="language-bash">docker stack services megusta
+</code></pre>
+<p>Os serviços aparecem com <code>0/2</code> ou <code>0/1</code> e a mensagem final do script pode indicar timeout. Isso é esperado:
+sem os workers no Swarm e sem labels, o <code>placement</code> não encontra destino. A etapa 4 resolve.</p>
+<h1 id="7-etapa-4-join-dos-nos-e-labels">7. Etapa 4 — Join dos nós e labels</h1>
+<h2 id="71-inventario-de-ips">7.1 Inventário de IPs</h2>
+<p><strong>LOCAL</strong> (ou console EC2 → Private IPv4):</p>
+<pre><code class="language-bash">aws ec2 describe-instances --region us-east-1 \
+  --filters &quot;Name=tag:Name,Values=megusta-prod-us1-*&quot; \
+  --query &quot;Reservations[].Instances[].{nome: Tags[?Key=='Name']|[0].Value, privado: PrivateIpAddress, publico: PublicIpAddress}&quot; \
+  --output table
+</code></pre>
+<h2 id="72-variaveis-no-bastion-a">7.2 Variáveis no bastion-a</h2>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">KEY=/home/ubuntu/megusta-key
+JOIN=/home/ubuntu/config/join-swarm.sh
+MGR_IP=&quot;&lt;IP_PRIVADO_DO_BASTION_A&gt;&quot;
+MGR_TOKEN=&quot;&lt;MANAGER_TOKEN&gt;&quot;
+WRK_TOKEN=&quot;&lt;WORKER_TOKEN&gt;&quot;
+</code></pre>
+<h2 id="73-segundo-manager">7.3 Segundo manager</h2>
+<pre><code class="language-bash">scp -i $KEY $JOIN ubuntu@&lt;IP_PRIVADO_BASTION_B&gt;:/home/ubuntu/
+ssh -i $KEY ubuntu@&lt;IP_PRIVADO_BASTION_B&gt; \
+  &quot;sudo bash /home/ubuntu/join-swarm.sh $MGR_IP $MGR_TOKEN manager&quot;
+</code></pre>
+<h2 id="74-workers">7.4 Workers</h2>
+<p>Repita para <code>web-a</code>, <code>web-b</code>, <code>backend-a</code>, <code>backend-b</code> e <code>database-a</code>:</p>
+<pre><code class="language-bash">scp -i $KEY $JOIN ubuntu@&lt;IP_PRIVADO_DO_WORKER&gt;:/home/ubuntu/
+ssh -i $KEY ubuntu@&lt;IP_PRIVADO_DO_WORKER&gt; \
+  &quot;sudo bash /home/ubuntu/join-swarm.sh $MGR_IP $WRK_TOKEN worker&quot;
+</code></pre>
+<p>O <code>join-swarm.sh</code> grava <code>/etc/docker/daemon.json</code> com <code>insecure-registries</code> (registry do manager e
+<code>localhost:5000</code>), valida o JSON, reinicia o Docker, testa o registry e executa
+<code>docker swarm join --token</code>.</p>
+<p>O papel vem do token, não de uma flag: <code>docker swarm join</code> não aceita <code>--role</code>.</p>
+<h2 id="75-conferencia">7.5 Conferência</h2>
+<pre><code class="language-bash">docker node ls
+</code></pre>
+<p>Esperado: 7 nós, <code>bastion-host-a</code> como <code>Leader</code>, <code>bastion-host-b</code> como <code>Reachable</code>, os cinco workers
+<code>Ready</code>/<code>Active</code>.</p>
+<h2 id="76-labels">7.6 Labels</h2>
+<pre><code class="language-bash">cd /home/ubuntu/config
+./label-nodes.sh
+</code></pre>
+<p>O script aplica <code>az</code> e <code>role</code> em cada hostname. Confira:</p>
+<pre><code class="language-bash">docker node ls --format &quot;table {{.Hostname}}\t{{.ManagerStatus}}&quot;
+docker node inspect &lt;hostname&gt; --format '{{range $k, $v := .Spec.Labels}}{{$k}}={{$v}} {{end}}'
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Hostname</th>
+<th>Labels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>megusta-prod-us1-bastion-host-a</code></td>
+<td><code>az=az-a</code>, <code>role=manager</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-bastion-host-b</code></td>
+<td><code>az=az-b</code>, <code>role=manager</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-web-a</code></td>
+<td><code>az=az-a</code>, <code>role=web</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-web-b</code></td>
+<td><code>az=az-b</code>, <code>role=web</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-backend-a</code></td>
+<td><code>az=az-a</code>, <code>role=backend</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-backend-b</code></td>
+<td><code>az=az-b</code>, <code>role=backend</code></td>
+</tr>
+<tr>
+<td><code>megusta-prod-us1-database-a</code></td>
+<td><code>az=az-a</code>, <code>role=database</code></td>
+</tr>
+</tbody>
+</table>
+<p>Com os labels aplicados, o scheduler agenda as tasks pendentes em 1 a 2 minutos. Se o script avisar
+“nó não encontrado”, o hostname do nó difere do esperado — o hostname é definido no <code>user_data</code>, no boot;
+a correção é recriar a instância.</p>
+<h1 id="8-etapa-5-verificacao-do-stack">8. Etapa 5 — Verificação do stack</h1>
+<h2 id="81-servicos-e-tasks">8.1 Serviços e tasks</h2>
+<pre><code class="language-bash">docker stack services megusta
+docker stack ps megusta --no-trunc | grep -v Running
+</code></pre>
+<p>Esperado:</p>
+<table>
+<thead>
+<tr>
+<th>Serviço</th>
+<th>Réplicas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>megusta_frontend</code></td>
+<td>2/2</td>
+</tr>
+<tr>
+<td><code>megusta_backend</code></td>
+<td>2/2</td>
+</tr>
+<tr>
+<td><code>megusta_consumer</code></td>
+<td>2/2</td>
+</tr>
+<tr>
+<td><code>megusta_database</code></td>
+<td>1/1</td>
+</tr>
+<tr>
+<td><code>megusta_rabbitmq</code></td>
+<td>1/1</td>
+</tr>
+</tbody>
+</table>
+<p>Para uma task que não sobe:</p>
+<pre><code class="language-bash">docker service ps megusta_&lt;servico&gt; --no-trunc
+docker service logs megusta_&lt;servico&gt; --tail 100
+</code></pre>
+<h2 id="82-saude-interna-rede-overlay">8.2 Saúde interna (rede overlay)</h2>
+<pre><code class="language-bash">docker run --rm --network megusta-net curlimages/curl -sS http://frontend/health
+docker run --rm --network megusta-net curlimages/curl -sS http://backend:8080/v3/api-docs
+docker run --rm --network megusta-net curlimages/curl -sS -o /dev/null -w '%{http_code}\n' http://frontend/api/insumos
+</code></pre>
+<p>Respostas esperadas: <code>healthy</code>, o JSON do OpenAPI e <code>401</code>/<code>403</code> para <code>/api/insumos</code> sem token — o que
+invalida é <code>502</code>/<code>504</code>.</p>
+<h2 id="83-banco-e-broker">8.3 Banco e broker</h2>
+<pre><code class="language-bash">docker service logs megusta_database --tail 50 | grep -i 'ready for connections'
+docker service logs megusta_rabbitmq --tail 50 | grep -i 'Server startup complete'
+docker run --rm --network megusta-net curlimages/curl -sS -u admin:admin http://rabbitmq:15672/api/overview
+</code></pre>
+<p>O RabbitMQ precisa registrar <code>started TCP listener on [::]:5672</code> e <code>Server startup complete</code>. O log não
+pode parar em <code>Importing concurrently 1 users...</code> (ver seção 14).</p>
+<h1 id="9-etapa-6-endpoint-publico-e-smoke-tests">9. Etapa 6 — Endpoint público e smoke tests</h1>
+<h2 id="91-disponibilidade">9.1 Disponibilidade</h2>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">ALB_DNS=$(tofu -chdir=Terraform-full output -raw alb_dns_name)
+curl -sS -o /dev/null -w '%{http_code}\n' &quot;http://$ALB_DNS/health&quot;
+curl -sS &quot;http://$ALB_DNS/health&quot;
+curl -sS -o /dev/null -w '%{http_code}\n' &quot;http://$ALB_DNS/&quot;
+curl -sS -o /dev/null -w '%{http_code}\n' &quot;http://$ALB_DNS/v3/api-docs&quot;
+</code></pre>
+<p>Esperado: <code>200</code> em todos; corpo <code>healthy</code> no <code>/health</code>.</p>
+<h2 id="92-targets-do-alb">9.2 Targets do ALB</h2>
+<pre><code class="language-bash">aws elbv2 describe-target-health --region us-east-1 \
+  --target-group-arn &quot;$(aws elbv2 describe-target-groups --region us-east-1 \
+      --names megusta-prod-us1-tg --query 'TargetGroups[0].TargetGroupArn' --output text)&quot; \
+  --query 'TargetHealthDescriptions[].TargetHealth.State' --output text
+</code></pre>
+<p>Esperado: <code>healthy healthy</code> (web-a e web-b). O health check é <code>GET /health</code> a cada 30 s, com 3 sucessos
+para considerar saudável.</p>
+<h2 id="93-cadastro-ponta-a-ponta">9.3 Cadastro ponta a ponta</h2>
+<p>O <code>POST /api/usuarios</code> é público e grava no MySQL. Use o prefixo <code>carga-smoke-</code> para que a limpeza
+(seção 11.5) encontre o registro:</p>
+<pre><code class="language-bash">EMAIL=&quot;carga-smoke-$(date +%Y%m%dT%H%M%S)@exemplo.com&quot;
+curl -sS -i -X POST &quot;http://$ALB_DNS/api/usuarios&quot; \
+  -H 'Content-Type: application/json' \
+  -d &quot;{\&quot;nome\&quot;:\&quot;Homologacao Infra\&quot;,\&quot;email\&quot;:\&quot;$EMAIL\&quot;,\&quot;senha\&quot;:\&quot;Carga@2026\&quot;,\&quot;telefone\&quot;:\&quot;(11) 90000-0001\&quot;}&quot;
+</code></pre>
+<p>Esperado: <code>HTTP/1.1 201</code>. <code>409</code> indica e-mail já cadastrado; <code>400</code>, payload fora da validação de senha
+(mínimo 8 caracteres, maiúscula, minúscula, número e caractere especial).</p>
+<h1 id="10-etapa-7-consumer-de-e-mail-e-rabbitmq">10. Etapa 7 — Consumer de e-mail e RabbitMQ</h1>
+<h2 id="101-contrato">10.1 Contrato</h2>
+<pre><code class="language-text">exchange   megusta.estoque          (TopicExchange durável, declarado no startup)
+routing    alerta.estoque
+fila       megusta.email.alertas    (durável, declarada pelo consumer)
+DLX/DLQ    megusta.email.alertas.dlx / megusta.email.alertas.dlq
+</code></pre>
+<p>A topologia é criada pelo próprio consumer ao subir. O backend declara o exchange, mas abre a conexão AMQP
+somente no primeiro publish — não conte com ele para criar a fila. Se o consumer não sobe, o exchange não
+existe e a API de publicação do RabbitMQ responde <code>404 no exchange 'megusta.estoque' in vhost '/'</code>.</p>
+<p>O consumer lê <code>MAIL_HOST</code>, <code>MAIL_PORT</code>, <code>MAIL_USERNAME</code>, <code>MAIL_PASSWORD</code> e <code>MAIL_FROM</code>. O <code>config/.env</code>
+fornece <code>SMTP_*</code>; o mapeamento é feito no <code>docker-compose.yml</code>:</p>
+<pre><code class="language-yaml">- MAIL_HOST=${SMTP_HOST:-}
+- MAIL_PORT=${SMTP_PORT:-587}
+- MAIL_USERNAME=${SMTP_USERNAME:-}
+- MAIL_PASSWORD=${SMTP_PASSWORD:-}
+- MAIL_FROM=${MEGUSTA_EMAIL_FROM:-}
+</code></pre>
+<p>O <code>deploy-swarm.sh</code> resolve <code>MEGUSTA_EMAIL_FROM</code> antes do deploy (<code>MEGUSTA_EMAIL_FROM</code> &gt; <code>SES_FROM</code> &gt;
+<code>SMTP_FROM</code>), porque o Docker Compose não suporta interpolação aninhada.</p>
+<h2 id="102-verificacao">10.2 Verificação</h2>
+<pre><code class="language-bash">docker service ls --filter name=megusta_consumer
+docker service inspect megusta_consumer \
+  --format '{{range .Spec.TaskTemplate.ContainerSpec.Env}}{{println .}}{{end}}' \
+  | grep -E '^(MAIL_|RABBITMQ_)'
+docker service logs megusta_consumer --tail 100 \
+  | grep -iE 'Configure MAIL_HOST|Created new connection|listener|Started AlertaEstoqueConsumer'
+</code></pre>
+<p>Critérios: <code>2/2</code>, <code>MAIL_HOST</code> preenchido com o host SMTP e ausência de <code>Configure MAIL_HOST</code> no log.</p>
+<h2 id="103-publicacao-de-teste">10.3 Publicação de teste</h2>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">cat &gt; /tmp/alerta.json &lt;&lt;'JSON'
+{
+  &quot;properties&quot;: {},
+  &quot;routing_key&quot;: &quot;alerta.estoque&quot;,
+  &quot;payload&quot;: &quot;{\&quot;email\&quot;:\&quot;&lt;destinatario&gt;@exemplo.com\&quot;,\&quot;alertas\&quot;:[{\&quot;nome\&quot;:\&quot;Farinha\&quot;,\&quot;codigoInsumo\&quot;:\&quot;INS001\&quot;,\&quot;qtdAtual\&quot;:2.0,\&quot;estoqueMinimo\&quot;:5.0}]}&quot;,
+  &quot;payload_encoding&quot;: &quot;string&quot;
+}
+JSON
+
+docker run --rm --network megusta-net -v /tmp/alerta.json:/alerta.json:ro curlimages/curl \
+  -sS -u admin:admin -H 'Content-Type: application/json' \
+  --data-binary @/alerta.json \
+  'http://rabbitmq:15672/api/exchanges/%2F/megusta.estoque/publish'
+</code></pre>
+<p>Esperado: <code>{"routed":true}</code>. Em seguida:</p>
+<pre><code class="language-bash">docker service logs megusta_consumer --since 5m | grep -i 'aceito'
+</code></pre>
+<p>A mensagem <code>E-mail de alerta de estoque aceito para &lt;destinatario&gt;</code> confirma o consumo; o envio efetivo
+depende do SMTP aceitar a mensagem. Falhas após 3 tentativas vão para <code>megusta.email.alertas.dlq</code>.</p>
+<h2 id="104-interface-do-rabbitmq-sem-expor-porta-publica">10.4 Interface do RabbitMQ (sem expor porta pública)</h2>
+<p>O management plugin escuta em <code>15672</code> apenas na rede interna. Publique-o temporariamente no bastion e
+acesse por túnel SSH:</p>
+<pre><code class="language-bash"># BASTION
+docker run -d --name rabbitmq-ui --network megusta-net -p 15672:15672 \
+  alpine/socat tcp-listen:15672,fork,reuseaddr tcp-connect:rabbitmq:15672
+
+# LOCAL
+ssh -i Terraform-full/megusta-key -L 15672:localhost:15672 ubuntu@$BASTION_A_IP
+# navegador: http://localhost:15672  (admin / admin)
+
+# remover depois do uso
+docker rm -f rabbitmq-ui
+</code></pre>
+<h1 id="11-etapa-8-teste-de-carga">11. Etapa 8 — Teste de carga</h1>
+<h2 id="111-modelo-de-carga">11.1 Modelo de carga</h2>
+<p>O plano <code>config/loadtest/jmx/megusta-carga.jmx</code> usa três grupos de threads, todos com scheduler de 120 s; a
+navegação e o cadastro usam ramp de 30 s, a sonda usa ramp de 5 s e um timer de vazão de 6 amostras/min:</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Amostra</th>
+<th>Threads</th>
+<th>Comportamento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TG 01</td>
+<td><code>GET /</code></td>
+<td>10</td>
+<td>navegação na SPA; think time 300–1100 ms</td>
+</tr>
+<tr>
+<td>TG 02</td>
+<td><code>POST /api/usuarios</code></td>
+<td>10</td>
+<td>cadastro; think time 100–1500 ms; CSV sem reciclagem</td>
+</tr>
+<tr>
+<td>TG 03</td>
+<td><code>GET /health</code></td>
+<td>1</td>
+<td>sonda de baixa frequência (referência do ALB)</td>
+</tr>
+</tbody>
+</table>
+<p>O CSV de cadastro tem cabeçalho <code>nome,email,senha,telefone</code>, e-mails únicos com prefixo por timestamp e
+senha válida (<code>Carga@2026</code>). O número de linhas padrão é <code>threads_cadastro × duracao × 2</code>.</p>
+<h2 id="112-execucao">11.2 Execução</h2>
+<p><strong>BASTION</strong> (fora dos containers da aplicação):</p>
+<pre><code class="language-bash">cd /home/ubuntu/config/loadtest
+chmod +x scripts/*.sh
+docker pull justb4/jmeter:5.5
+./scripts/rodar-carga.sh --host &quot;&lt;ALB_DNS&gt;&quot; --checar-servicos
+</code></pre>
+<p>O script:</p>
+<ol>
+<li>valida <code>http://&lt;ALB_DNS&gt;/health</code> e aborta se não responder <code>200</code>;</li>
+<li>gera <code>usuarios.csv</code> e grava o prefixo em <code>usuarios.csv.prefixo</code>;</li>
+<li>executa o plano em container (<code>--network host</code>), gravando em <code>resultados/&lt;timestamp&gt;-&lt;host&gt;/</code>;</li>
+<li>gera o dashboard HTML (<code>-e -o</code>) e roda a análise do JTL;</li>
+<li>imprime a tabela de latência/erros/vazão e o comando de limpeza.</li>
+</ol>
+<p>Parâmetros relevantes:</p>
+<table>
+<thead>
+<tr>
+<th>Parâmetro</th>
+<th>Padrão</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td>—</td>
+<td>DNS do ALB (obrigatório)</td>
+</tr>
+<tr>
+<td><code>--threads</code></td>
+<td>10</td>
+<td>threads de <code>GET /</code></td>
+</tr>
+<tr>
+<td><code>--threads-cadastro</code></td>
+<td>10</td>
+<td>threads de <code>POST /api/usuarios</code></td>
+</tr>
+<tr>
+<td><code>--threads-saude</code></td>
+<td>1</td>
+<td>threads da sonda <code>/health</code></td>
+</tr>
+<tr>
+<td><code>--duracao</code></td>
+<td>120</td>
+<td>duração em segundos</td>
+</tr>
+<tr>
+<td><code>--ramp</code></td>
+<td>30</td>
+<td>ramp-up em segundos</td>
+</tr>
+<tr>
+<td><code>--usuarios</code></td>
+<td><code>threads_cadastro × duracao × 2</code></td>
+<td>linhas do CSV</td>
+</tr>
+<tr>
+<td><code>--prefixo</code></td>
+<td><code>carga-&lt;timestamp&gt;</code></td>
+<td>prefixo dos e-mails</td>
+</tr>
+<tr>
+<td><code>--max-erro-pct</code></td>
+<td>2</td>
+<td>limite de erro para o resumo</td>
+</tr>
+<tr>
+<td><code>--max-p95-ms</code></td>
+<td>5000</td>
+<td>limite de p95 para o resumo</td>
+</tr>
+<tr>
+<td><code>--docker-user</code></td>
+<td>—</td>
+<td><code>UID:GID</code> do container, evita arquivos <code>root:root</code></td>
+</tr>
+</tbody>
+</table>
+<p>O script retorna código <code>2</code> quando <code>--max-erro-pct</code> ou <code>--max-p95-ms</code> são violados; as evidências continuam
+gravadas. Não rode o JMeter dentro dos containers da aplicação: a disputa por CPU invalida a medição.</p>
+<h2 id="113-evidencias-e-dashboard">11.3 Evidências e dashboard</h2>
+<p>Cada execução gera <code>parametros.txt</code>, <code>usuarios.csv</code>, <code>usuarios.csv.prefixo</code>, <code>resultados.jtl</code>, <code>jmeter.log</code>,
+<code>analise.txt</code> e <code>html/index.html</code>. Para consultar o dashboard sem baixar arquivos:</p>
+<pre><code class="language-bash"># BASTION
+cd /home/ubuntu/config/loadtest/resultados/&lt;run&gt;
+python3 -m http.server 8000 --bind 127.0.0.1
+
+# LOCAL
+ssh -i Terraform-full/megusta-key -L 8000:localhost:8000 ubuntu@$BASTION_A_IP
+# navegador: http://localhost:8000/html/
+</code></pre>
+<h2 id="114-analise">11.4 Análise</h2>
+<pre><code class="language-bash">cd /home/ubuntu/config/loadtest
+python3 scripts/analisar-jtl.py resultados/&lt;run&gt;/resultados.jtl --formato markdown
+</code></pre>
+<p>Formatos: <code>texto</code> (padrão), <code>markdown</code> (tabela pronta para relatório) e <code>json</code>. O analisador reporta por
+amostra: total, erros, percentual de erro, média, p50, p90, p95, p99, mínimo, máximo, requisições por segundo
+e distribuição de códigos HTTP.</p>
+<h2 id="115-persistencia-e-limpeza">11.5 Persistência e limpeza</h2>
+<p>O banco não publica porta; os scripts sobem um cliente <code>mysql:8.0</code> efêmero na rede <code>megusta-net</code> e conectam
+em <code>database:3306</code>. Rodam no manager, com o stack ativo, e usam <code>megusta_admin</code>/<code>sptech</code> por padrão
+(sobrescreva com <code>DB_USER</code>, <code>DB_PASS</code>, <code>DB_NAME</code> se as credenciais mudarem).</p>
+<pre><code class="language-bash">cd /home/ubuntu/config/loadtest
+RUN=$(ls -d resultados/&lt;run&gt;)
+
+# quantos usuários a execução criou (deve igualar o número de respostas 201)
+./scripts/contar-usuarios.sh --padrao &quot;$(cat &quot;$RUN/usuarios.csv.prefixo&quot;)-%@exemplo.com&quot;
+
+# dry-run da remoção
+./scripts/limpar-usuarios.sh --prefixo &quot;$(cat &quot;$RUN/usuarios.csv.prefixo&quot;)&quot;
+
+# remoção efetiva (também remove referências em entrada_estoque/saida_estoque)
+./scripts/limpar-usuarios.sh --prefixo &quot;$(cat &quot;$RUN/usuarios.csv.prefixo&quot;)&quot; --yes
+
+# confirmação: esperado 0
+./scripts/contar-usuarios.sh --padrao &quot;$(cat &quot;$RUN/usuarios.csv.prefixo&quot;)-%@exemplo.com&quot;
+</code></pre>
+<p>O usuário criado no smoke test do endpoint público (seção 9.3) usa o prefixo <code>carga-smoke-</code> e não entra no
+CSV da carga. Remova-o separadamente:</p>
+<pre><code class="language-bash">./scripts/contar-usuarios.sh --padrao 'carga-smoke-%@exemplo.com'
+./scripts/limpar-usuarios.sh --padrao 'carga-smoke-%@exemplo.com' --yes
+</code></pre>
+<p>A limpeza é deliberadamente manual, para que a contagem pós-teste sirva como evidência. Ela recusa padrões
+que não terminem em <code>@exemplo.com</code> e prefixos fora do charset <code>[A-Za-z0-9._-]</code>.</p>
+<h2 id="116-criterios-de-aceite-e-linha-de-base">11.6 Critérios de aceite e linha de base</h2>
+<table>
+<thead>
+<tr>
+<th>Critério</th>
+<th>Limite</th>
+<th>Como medir</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Erros HTTP</td>
+<td>≤ 2% das amostras</td>
+<td>coluna <code>%Err</code> do <code>analise.txt</code></td>
+</tr>
+<tr>
+<td>p95 do cadastro</td>
+<td>≤ 5000 ms</td>
+<td>linha <code>02 POST /api/usuarios</code></td>
+</tr>
+<tr>
+<td>p95 da navegação</td>
+<td>≤ 1000 ms</td>
+<td>linha <code>01 GET /</code></td>
+</tr>
+<tr>
+<td>Vazão do cadastro</td>
+<td>≥ 1 req/s</td>
+<td>coluna <code>req/s</code> da linha de cadastro</td>
+</tr>
+<tr>
+<td>Usuários no banco</td>
+<td>igual ao número de <code>201</code></td>
+<td><code>contar-usuarios.sh</code></td>
+</tr>
+<tr>
+<td><code>/health</code> durante o teste</td>
+<td>sempre <code>200</code></td>
+<td>sonda TG 03 + targets do ALB</td>
+</tr>
+</tbody>
+</table>
+<p>Execução de referência (17/11/2026, 10+10+1 threads, 120 s, ramp 30 s):</p>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Amostras</td>
+<td>2.536</td>
+</tr>
+<tr>
+<td>Erros</td>
+<td>0 (0,00%)</td>
+</tr>
+<tr>
+<td><code>POST /api/usuarios</code></td>
+<td>1.060 amostras, todas <code>201</code>, p95 217 ms, 8,84 req/s</td>
+</tr>
+<tr>
+<td><code>GET /</code></td>
+<td>1.474 amostras, p95 3 ms</td>
+</tr>
+<tr>
+<td>Vazão total</td>
+<td>21,16 req/s</td>
+</tr>
+<tr>
+<td>Persistência</td>
+<td>1.060 linhas em <code>usuario</code></td>
+</tr>
+<tr>
+<td><code>GET /health</code></td>
+<td>2 amostras, ambas <code>200</code></td>
+</tr>
+</tbody>
+</table>
+<p>A sonda TG 03 produz poucas amostras por execução; para a afirmação “serviço saudável durante o teste”,
+use como evidência principal o estado dos serviços e os targets do ALB (<code>describe-target-health</code>), e a
+sonda como confirmação pontual.</p>
+<h1 id="12-data-lake-etl-glue-e-athena">12. Data Lake: ETL, Glue e Athena</h1>
+<p>Três buckets S3 (criados na seção 3.2) sustentam o Data Lake, com dois fluxos independentes: dados de
+vendas/estoque vindos da Lambda e logs vindos do Fluent Bit. O Glue cataloga e transforma; o Athena consulta.
+Não há Glue Trigger nem Workflow — os três jobs só rodam por <code>start-job-run</code>.</p>
+<h2 id="121-pipeline-e-ordem">12.1 Pipeline e ordem</h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Recurso</th>
+<th>Gatilho (UTC)</th>
+<th>Entrada → saída</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Lambda <code>megusta-export-estoque</code></td>
+<td>EventBridge <code>cron(0 3 * * ? *)</code></td>
+<td>API → <code>s3://megusta-raw/raw/megusta/&lt;recurso&gt;/ano=AAAA/mes=MM/dia=DD/</code> (CSV)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Fluent Bit (<code>user_data</code>)</td>
+<td>contínuo</td>
+<td>logs → <code>s3://megusta-raw/logs/&lt;tag&gt;/AAAA/MM/DD/HH/</code> (JSON gzip)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>crawler <code>megusta-raw-crawler</code></td>
+<td><code>cron(0 6 * * ? *)</code></td>
+<td>cataloga o bucket RAW</td>
+</tr>
+<tr>
+<td>4</td>
+<td>job <code>megusta-raw-to-trusted</code></td>
+<td>manual</td>
+<td><code>raw/project-data/</code> → <code>trusted/project-data/</code> (Parquet/snappy, <code>overwrite</code>, <code>ano</code>/<code>mes</code>)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>crawler <code>megusta-trusted-crawler</code></td>
+<td><code>cron(0 8 * * ? *)</code></td>
+<td>cataloga o bucket TRUSTED</td>
+</tr>
+<tr>
+<td>6</td>
+<td>job <code>megusta-trusted-to-curated</code></td>
+<td>manual</td>
+<td><code>trusted/project-data/</code> → agregações em <code>curated/</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>crawler <code>megusta-curated-crawler</code></td>
+<td><code>cron(0 10 * * ? *)</code></td>
+<td>cataloga o bucket CURATED</td>
+</tr>
+<tr>
+<td>8</td>
+<td>job <code>megusta-logs-bronze-to-silver</code></td>
+<td>manual</td>
+<td><code>raw/logs/</code> → <code>trusted/logs/</code> (Parquet/gzip, <code>append</code>, <code>year</code>/<code>month</code>/<code>day</code>/<code>hour</code>)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>crawler <code>megusta-logs-crawler</code></td>
+<td><code>cron(0 */6 * * ? *)</code></td>
+<td>cataloga <code>raw/logs/</code></td>
+</tr>
+</tbody>
+</table>
+<p>A ordem 4 → 6 é obrigatória; o job 8 é independente. Os jobs não têm trigger: dispare manualmente, respeitando
+a ordem de cada pipeline (12.5).</p>
+<div class="note">A Lambda grava os CSVs de estoque em <code>raw/megusta/</code>, mas o job
+<code>raw-to-trusted</code> lê <code>raw/project-data/</code> (<code>RAW_PROJECT_PREFIX</code>). Na configuração
+atual, esses CSVs ficam no RAW catalogados pelo crawler; o TRUSTED/CURATED é alimentado pelo CSV de vendas em
+<code>project-data/</code>.</div>
+
+<h2 id="122-pre-requisitos">12.2 Pré-requisitos</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Verificação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Credenciais AWS</td>
+<td><code>aws sts get-caller-identity</code> (seção 3.1)</td>
+</tr>
+<tr>
+<td>Role do Glue</td>
+<td><code>glue_service_role_arn</code> definido no <code>terraform.tfvars</code>; sem default, crawler e job falham</td>
+</tr>
+<tr>
+<td>Credenciais da API</td>
+<td><code>api_login</code>/<code>api_password</code> de usuário real do banco, usadas pela Lambda no <code>POST /login</code></td>
+</tr>
+<tr>
+<td>Backend no ar</td>
+<td>ALB respondendo <code>/health</code> (seção 9)</td>
+</tr>
+<tr>
+<td>Buckets</td>
+<td>RAW, TRUSTED e CURATED com versionamento e AES256 (seção 3.2)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>LOCAL</strong>, para conferir os nomes criados pelo Terraform:</p>
+<pre><code class="language-bash">tofu -chdir=Terraform-full output | grep -E 'glue_(database|raw|trusted|curated|logs)|athena_|lambda_'
+</code></pre>
+<h2 id="123-ingestao-pela-lambda">12.3 Ingestão pela Lambda</h2>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">FUNCTION=$(tofu -chdir=Terraform-full output -raw lambda_export_function_name)
+aws lambda invoke --function-name &quot;$FUNCTION&quot; --region us-east-1 \
+  --cli-binary-format raw-in-base64-out --payload '{}' /tmp/lambda-out.json
+cat /tmp/lambda-out.json
+aws s3 ls &quot;s3://megusta-raw/raw/megusta/&quot; --recursive | tail -8
+</code></pre>
+<p>Esperado: retorno com o resumo por recurso e um CSV por recurso (<code>insumos</code>, <code>entradas-estoque</code>,
+<code>saidas-estoque</code>, <code>fornecedores</code>) em <code>raw/megusta/&lt;recurso&gt;/ano=AAAA/mes=MM/dia=DD/</code>. Falha no <code>POST /login</code>
+aborta a execução inteira; falha em um recurso não impede os demais. Logs em <code>/aws/lambda/megusta-export-estoque</code>.</p>
+<h2 id="124-crawlers">12.4 Crawlers</h2>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">for c in megusta-raw-crawler megusta-trusted-crawler megusta-curated-crawler megusta-logs-crawler; do
+  aws glue start-crawler --name &quot;$c&quot; --region us-east-1
+done
+
+aws glue get-crawler --name megusta-raw-crawler --region us-east-1 \
+  --query 'Crawler.[State,LastCrawl.Status,LastCrawl.ErrorMessage]' --output table
+</code></pre>
+<p><code>State</code> volta a <code>READY</code> ao terminar e <code>LastCrawl.Status</code> deve ser <code>SUCCEEDED</code>. Crawler apenas registra tabela e
+partições no Glue Catalog (<code>megusta_datalake</code>); não transforma dados. O crawler de logs aponta para
+<code>raw/logs/</code>; a tabela <code>logs_silver</code> é criada pelo job, não por ele.</p>
+<h2 id="125-jobs-glue">12.5 Jobs Glue</h2>
+<p><strong>LOCAL</strong>, um job por vez:</p>
+<pre><code class="language-bash">JOB=megusta-raw-to-trusted
+RUN=$(aws glue start-job-run --job-name &quot;$JOB&quot; --region us-east-1 --query JobRunId --output text)
+
+aws glue get-job-run --job-name &quot;$JOB&quot; --run-id &quot;$RUN&quot; --region us-east-1 \
+  --query 'JobRun.[JobRunState,ErrorMessage,ExecutionTime]' --output table
+
+aws logs tail /aws-glue/jobs/output --follow --region us-east-1
+aws logs tail /aws-glue/jobs/logs-v2 --follow --region us-east-1
+</code></pre>
+<p>Estados: <code>STARTING</code> → <code>RUNNING</code> → <code>SUCCEEDED</code> / <code>FAILED</code> / <code>TIMEOUT</code> / <code>STOPPED</code>. Aguarde <code>SUCCEEDED</code> antes de
+disparar o próximo job do mesmo pipeline.</p>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Workers</th>
+<th>Efeito</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>megusta-raw-to-trusted</code></td>
+<td>2× G.1X</td>
+<td>normaliza <code>raw/project-data/</code> e grava Parquet em <code>trusted/project-data/</code> com <code>overwrite</code></td>
+</tr>
+<tr>
+<td><code>megusta-trusted-to-curated</code></td>
+<td>4× G.1X</td>
+<td>gera <code>vendas_estado_mes</code>, <code>vendas_categoria_mes</code>, <code>vendas_cliente</code> e <code>vendas_diaria</code></td>
+</tr>
+<tr>
+<td><code>megusta-logs-bronze-to-silver</code></td>
+<td>2× G.1X</td>
+<td>normaliza <code>raw/logs/</code> e grava <code>trusted/logs/</code> com <code>append</code></td>
+</tr>
+</tbody>
+</table>
+<p>Para interromper: <code>aws glue batch-stop-job-run --job-name &lt;job&gt; --job-run-ids &lt;run-id&gt; --region us-east-1</code>.</p>
+<div class="warn"><code>megusta-trusted-to-curated</code> não trata entrada ausente: falha se
+<code>trusted/project-data/</code> não existir. <code>megusta-logs-bronze-to-silver</code> usa
+<code>append</code> — rodar duas vezes sobre o mesmo período duplica registros.</div>
+
+<h2 id="126-athena">12.6 Athena</h2>
+<p>O workgroup <code>megusta-analytics</code> impõe configuração: resultados em <code>s3://megusta-curated/athena-results/</code>,
+criptografia SSE-S3 e corte de 10 GiB por query — consultas amplas em <code>logs_silver</code> são canceladas, então filtre
+por partição.</p>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">QID=$(aws athena start-query-execution --work-group megusta-analytics \
+  --query-string &quot;SELECT * FROM megusta_datalake.project_data_trusted LIMIT 10&quot; \
+  --region us-east-1 --query QueryExecutionId --output text)
+
+aws athena get-query-execution --query-execution-id &quot;$QID&quot; --region us-east-1 \
+  --query 'QueryExecution.Status.[State,StateChangeReason]' --output table
+
+aws athena get-query-results --query-execution-id &quot;$QID&quot; --region us-east-1
+</code></pre>
+<p>Não é preciso <code>--result-configuration</code>: o workgroup define o destino. Consultas de conferência:</p>
+<pre><code class="language-sql">SHOW TABLES IN megusta_datalake;
+SHOW PARTITIONS megusta_datalake.logs_silver;
+
+SELECT estado, sum(receita_total) AS receita
+FROM megusta_datalake.vendas_estado_mes
+GROUP BY estado
+ORDER BY receita DESC;
+</code></pre>
+<p>As partições de <code>logs_silver</code> são <code>string</code> (<code>year = '2026'</code>); as de <code>project_data_trusted</code> e <code>vendas_*</code> são
+<code>int</code> (<code>ano = 2026</code>). Os named queries <code>megusta-logs-table</code> e <code>megusta-project-data-table</code> são modelos de DDL
+não executados: o de logs declara CSV, enquanto o job grava Parquet — como as tabelas usam <code>IF NOT EXISTS</code>,
+quem rodar primeiro define o formato. Execute o job antes de qualquer named query.</p>
+<h2 id="127-catalogo-e-tabelas">12.7 Catálogo e tabelas</h2>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Criada por</th>
+<th>Formato</th>
+<th>Partições</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>project_data_trusted</code></td>
+<td>job <code>raw-to-trusted</code></td>
+<td>Parquet/snappy</td>
+<td><code>ano</code>, <code>mes</code></td>
+</tr>
+<tr>
+<td><code>vendas_trusted</code></td>
+<td>job <code>raw-to-trusted</code> (legado)</td>
+<td>Parquet/snappy</td>
+<td><code>ano</code>, <code>mes</code></td>
+</tr>
+<tr>
+<td><code>logs_silver</code></td>
+<td>job <code>logs-bronze-to-silver</code></td>
+<td>Parquet/gzip</td>
+<td><code>year</code>, <code>month</code>, <code>day</code>, <code>hour</code></td>
+</tr>
+<tr>
+<td><code>vendas_estado_mes</code></td>
+<td>job <code>trusted-to-curated</code></td>
+<td>Parquet</td>
+<td><code>ano</code>, <code>mes</code></td>
+</tr>
+<tr>
+<td><code>vendas_categoria_mes</code></td>
+<td>job <code>trusted-to-curated</code></td>
+<td>Parquet</td>
+<td><code>ano</code>, <code>mes</code></td>
+</tr>
+<tr>
+<td><code>vendas_cliente</code></td>
+<td>job <code>trusted-to-curated</code></td>
+<td>Parquet</td>
+<td><code>estado</code></td>
+</tr>
+<tr>
+<td><code>vendas_diaria</code></td>
+<td>job <code>trusted-to-curated</code></td>
+<td>Parquet</td>
+<td><code>ano</code>, <code>mes</code></td>
+</tr>
+<tr>
+<td>tabelas do RAW</td>
+<td>crawler <code>megusta-raw-crawler</code></td>
+<td>inferido</td>
+<td>inferido</td>
+</tr>
+</tbody>
+</table>
+<p>Os jobs criam as tabelas com <code>CREATE EXTERNAL TABLE IF NOT EXISTS</code> e rodam <code>MSCK REPAIR TABLE</code> para registrar
+partições; se a tabela já existir, o comando não altera o schema. As tabelas do RAW recebem nomes automáticos
+derivados do prefixo — liste-as com <code>SHOW TABLES IN megusta_datalake</code>.</p>
+<h1 id="13-operacao">13. Operação</h1>
+<h2 id="131-atualizacao-do-stack">13.1 Atualização do stack</h2>
+<pre><code class="language-bash">cd /home/ubuntu/config
+./deploy-swarm.sh --rebuild --sync-github     # rebuild das 5 imagens + deploy
+./deploy-swarm.sh                             # reaproveita as imagens do registry
+</code></pre>
+<p>Para atualizar um único serviço:</p>
+<pre><code class="language-bash">docker service update --force megusta_backend
+docker service update --force megusta_consumer
+</code></pre>
+<h2 id="132-diagnostico">13.2 Diagnóstico</h2>
+<pre><code class="language-bash">docker stack services megusta
+docker stack ps megusta --no-trunc
+docker service logs -f megusta_frontend
+docker service logs -f megusta_backend
+docker service logs -f megusta_consumer
+docker service logs -f megusta_database
+docker service logs -f megusta_rabbitmq
+docker node ls
+</code></pre>
+<h2 id="133-registry-local">13.3 Registry local</h2>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">curl -s http://&lt;IP_PRIVADO_MANAGER&gt;:5000/v2/_catalog
+curl -s http://&lt;IP_PRIVADO_MANAGER&gt;:5000/v2/megusta-frontend/tags/list
+</code></pre>
+<h2 id="134-manutencao-de-no-e-disco">13.4 Manutenção de nó e disco</h2>
+<pre><code class="language-bash">docker node update --availability drain megusta-prod-us1-backend-a   # esvazia o nó
+docker node update --availability active megusta-prod-us1-backend-a  # devolve ao agendamento
+docker system prune -af                                              # libera cache de build e imagens antigas
+</code></pre>
+<p>O bastion-a acumula camadas de build e execuções de carga; sem <code>prune</code> periódico o build falha por disco.</p>
+<h2 id="135-encerramento-do-ambiente">13.5 Encerramento do ambiente</h2>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">cd me-gusta-infraestrutura
+tofu -chdir=Terraform-full destroy
+</code></pre>
+<p>O destroy remove instâncias, EFS, ALB, NAT, EIPs, SNS, Glue e Lambda. Os quatro buckets S3 são <em>data sources</em> e
+permanecem (com o conteúdo, inclusive os backups). Alternativa para reduzir custo sem perder o ambiente: parar
+as instâncias EC2 pelo console — o ALB continua cobrando.</p>
+<h1 id="14-falhas-conhecidas">14. Falhas conhecidas</h1>
+<table>
+<thead>
+<tr>
+<th>Sintoma</th>
+<th>Causa</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Serviço <code>Pending</code> / <code>no suitable node</code></td>
+<td>labels ausentes</td>
+<td><code>./label-nodes.sh</code> e conferir <code>docker node inspect</code></td>
+</tr>
+<tr>
+<td>Quase tudo em <code>0/N</code>, só RabbitMQ <code>1/1</code></td>
+<td>Dockerfiles com CRLF; build falhou</td>
+<td><code>./fix-eol.sh</code>, <code>docker system prune -af</code>, redeploy com <code>--rebuild</code></td>
+</tr>
+<tr>
+<td><code>bad interpreter: /bin/bash^M</code></td>
+<td>CRLF no script</td>
+<td><code>./fix-eol.sh</code> (ou <code>sed -i 's/\r$//' *.sh</code>)</td>
+</tr>
+<tr>
+<td><code>docker-compose não encontrado</code></td>
+<td><code>user_data</code> não executou</td>
+<td>instância anterior ao último apply; recriar a instância</td>
+</tr>
+<tr>
+<td><code>insecure registry :5000 is not valid: invalid host ""</code></td>
+<td><code>daemon.json</code> gravado sem IP</td>
+<td>reescrever <code>/etc/docker/daemon.json</code> com o IP privado do manager e <code>systemctl restart docker</code></td>
+</tr>
+<tr>
+<td>Consumer <code>0/2</code> com <code>Configure MAIL_HOST</code></td>
+<td><code>SMTP_*</code> vazios ou <code>.env</code> não carregado</td>
+<td>preencher <code>config/.env</code> e redeployar</td>
+</tr>
+<tr>
+<td>Publish retorna <code>404 no exchange</code></td>
+<td>consumer não subiu; topologia inexistente</td>
+<td>subir o consumer e repetir o publish</td>
+</tr>
+<tr>
+<td>RabbitMQ <code>1/1</code> mas <code>5672</code> recusa e log para em <code>Importing concurrently</code></td>
+<td>imagem antiga com <code>management.load_definitions</code></td>
+<td>rebuild da imagem <code>megusta-rabbitmq</code> + <code>docker service update --force</code></td>
+</tr>
+<tr>
+<td><code>disk resource limit alarm set</code> no RabbitMQ</td>
+<td>limite relativo de disco acima do disco real</td>
+<td><code>rabbitmq.conf</code> usa limites absolutos (256 MB); manter</td>
+</tr>
+<tr>
+<td>Backend para de reiniciar</td>
+<td><code>restart_policy</code> com <code>max_attempts: 3</code></td>
+<td><code>docker service update --force megusta_backend</code></td>
+</tr>
+<tr>
+<td><code>MessageRejected</code> / <code>AccessDenied</code> no SES</td>
+<td>identidade não verificada ou role sem permissão</td>
+<td>usar <code>MAIL_TRANSPORT=smtp</code> no laboratório</td>
+</tr>
+<tr>
+<td><code>MailAuthenticationException</code> no consumer</td>
+<td>senha SMTP inválida (Gmail exige senha de app)</td>
+<td>corrigir <code>SMTP_PASSWORD</code> e redeployar</td>
+</tr>
+<tr>
+<td><code>MailSendException</code> / timeout SMTP</td>
+<td>egress ou porta incorreta</td>
+<td>confirmar NAT/egress e <code>SMTP_PORT</code>/<code>SMTP_SSL</code></td>
+</tr>
+<tr>
+<td><code>No space left on device</code> no bastion</td>
+<td>JTL, dashboards e camadas antigas</td>
+<td>remover execuções antigas e <code>docker system prune -af</code></td>
+</tr>
+<tr>
+<td><code>409</code> no JTL do teste de carga</td>
+<td>CSV de e-mails reaproveitado</td>
+<td>gerar novo CSV/novo prefixo</td>
+</tr>
+<tr>
+<td><code>AccessDenied ... voc-cancel-cred</code> no apply</td>
+<td>credenciais do laboratório expiradas</td>
+<td>renovar em AWS Details, <code>aws configure</code> e repetir</td>
+</tr>
+<tr>
+<td>JMeter não escreve em <code>resultados/</code></td>
+<td>volume com dono <code>root</code></td>
+<td><code>--docker-user "$(id -u):$(id -g)"</code></td>
+</tr>
+<tr>
+<td>Crawler/job falha com <code>InvalidInputException: Role ... is invalid</code></td>
+<td><code>glue_service_role_arn</code> vazio ou sem <code>glue.amazonaws.com</code> na trusted policy</td>
+<td>preencher o ARN no <code>terraform.tfvars</code>, aplicar e repetir</td>
+</tr>
+<tr>
+<td><code>megusta-trusted-to-curated</code> falha com <code>AnalysisException</code></td>
+<td><code>trusted/project-data/</code> não existe (job anterior falhou ou não rodou)</td>
+<td>executar <code>raw-to-trusted</code> até <code>SUCCEEDED</code> antes</td>
+</tr>
+<tr>
+<td>Query Athena cancelada com <code>Query exhausted resources at this scale factor</code></td>
+<td>corte de 10 GiB do workgroup em varredura ampla de <code>logs_silver</code></td>
+<td>filtrar por <code>year</code>/<code>month</code>/<code>day</code>/<code>hour</code> na cláusula <code>WHERE</code></td>
+</tr>
+<tr>
+<td>Backup aborta com <code>AccessDenied</code> no <code>megusta-backup</code></td>
+<td>credenciais do laboratório expiradas ou role sem <code>s3:PutObject</code></td>
+<td>renovar as credenciais e repetir; conferir <code>aws sts get-caller-identity</code></td>
+</tr>
+<tr>
+<td>Incremental gerado vazio</td>
+<td>binlogs expirados antes do domingo ou <code>.last_backup</code> apagado</td>
+<td>executar <code>--mode full</code> e deixar os 14 dias de retenção de binlog vigorarem após o rebuild</td>
+</tr>
+<tr>
+<td><code>checksum do objeto no S3 falhou</code></td>
+<td>corrupção na transferência ou objeto sobrescrito</td>
+<td>repetir o job; não atualizar <code>.last_backup</code> até o checksum passar</td>
+</tr>
+<tr>
+<td>Alerta <code>MeGusta backup ATENCAO</code> por e-mail</td>
+<td>marcador com mais de 8 dias ou full com mais de 32 dias</td>
+<td>checar <code>/var/log/megusta-backup.log</code>, executar <code>--mode full</code> e confirmar <code>verificar-backup.sh</code></td>
+</tr>
+</tbody>
+</table>
+<h1 id="15-backup-e-recuperacao">15. Backup e recuperação</h1>
+<p>A política adotada é <strong>3-2-1</strong>: produção em <code>database-a</code>, cópia local em <code>/bckp/db</code> no bastion-a (disco EBS) e
+cópia off-site em <code>s3://megusta-backup/</code>. A estação do operador mantém uma quarta cópia sincronizada
+do S3 por conveniência. Todo arquivo é cifrado com GPG (RSA-4096) e acompanhado de <code>.sha256</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Cópia</th>
+<th>Local</th>
+<th>Formato</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Produção</td>
+<td><code>megusta_database_data</code> em <code>database-a</code></td>
+<td>InnoDB, binlog ROW</td>
+</tr>
+<tr>
+<td>Local (rápida)</td>
+<td><code>/bckp/db/full/</code> e <code>/bckp/db/incremental/</code>, por data, no bastion-a</td>
+<td><code>.sql.gz.gpg</code> + <code>.sha256</code></td>
+</tr>
+<tr>
+<td>Off-site</td>
+<td><code>s3://megusta-backup/full/</code> e <code>/incremental/</code>, por data</td>
+<td>SSE-S3 + <code>.sha256</code></td>
+</tr>
+<tr>
+<td>Estação</td>
+<td><code>%USERPROFILE%\megusta-backups\</code></td>
+<td>cópia do S3 com SHA256 validado</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RPO:</strong> 7 dias (full mensal mais incrementais semanais). <strong>RTO alvo:</strong> 30 minutos; medir no primeiro teste com
+<code>time megusta-restore.sh ... --apply --yes --check</code>. Retenção: S3 — incrementais 28 dias, fulls 365 dias,
+versões antigas 30 dias; local — 28/365 dias aplicados pelo job em <code>/bckp/db</code>; logs do job — 14 dias.</p>
+<h2 id="151-instalacao-unica">15.1 Instalação única</h2>
+<p>Pré-requisitos: bucket <code>megusta-backup</code> criado (seção 3.2), tópico SNS <code>megusta-alerts</code> criado pelo
+Terraform, <code>config/</code> em <code>/home/ubuntu/config</code> no bastion-a e credenciais AWS válidas no instance profile. O MySQL
+já usa <code>log-bin=mysql-bin</code>; a retenção dos binlogs foi elevada para 14 dias em
+<code>config/docker/config/mysql/custom.cnf</code> — exige <code>./deploy-swarm.sh --rebuild</code> para vigorar na instância em
+execução.</p>
+<p><strong>LOCAL</strong>:</p>
+<pre><code class="language-bash">aws sts get-caller-identity
+scp -r -i Terraform-full/megusta-key config/backup ubuntu@&lt;BASTION_A_IP&gt;:/home/ubuntu/config/
+</code></pre>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">sudo /home/ubuntu/config/backup/setup-backup.sh
+timedatectl
+</code></pre>
+<p>O setup confirma e ajusta o timezone do bastion para <strong>UTC</strong> (os crons e o S3 usam UTC), cria
+<code>/bckp/{app,db,logs}</code>, o usuário <code>backup</code>, a chave GPG, <code>/etc/megusta-backup/backup.env</code>, instala
+<code>megusta-backup.sh</code>, <code>megusta-restore.sh</code> e <code>verificar-backup.sh</code> em <code>/usr/local/bin</code>, grava
+<code>/etc/cron.d/megusta-backup</code>, instala a rotação de log em <code>/etc/logrotate.d/megusta-backup</code> e executa um
+<strong>full inicial</strong> seguido da verificação. A chave privada fica em <code>/etc/megusta-backup/backup-private.asc</code>
+(<code>600</code>) e permanece no bastion, conforme decisão do projeto. Depois disso não há ação manual periódica.</p>
+<h2 id="152-agendamento">15.2 Agendamento</h2>
+<table>
+<thead>
+<tr>
+<th>Job</th>
+<th>Cron (UTC)</th>
+<th>Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Incremental</td>
+<td><code>59 23 * * 0</code></td>
+<td>domingo 23:59 — binlogs desde o último backup válido</td>
+</tr>
+<tr>
+<td>Full</td>
+<td><code>0 0 1 * *</code></td>
+<td>dia 01, 00:00 — <code>mysqldump --all-databases --single-transaction</code></td>
+</tr>
+<tr>
+<td>Verificação</td>
+<td><code>0 6 * * *</code></td>
+<td>diária — idade do marcador e do full; alerta SNS se fora do limite</td>
+</tr>
+<tr>
+<td>Estacao (Windows)</td>
+<td>diaria <code>00:30</code> e diaria <code>03:00</code></td>
+<td><code>aws s3 sync</code> + verificacao SHA256 no Windows (idempotente; 2 gatilhos diarios, compativel com PS 5.1)</td>
+</tr>
+</tbody>
+</table>
+<p>O marcador <code>/bckp/db/.last_backup</code> só é gravado após upload <strong>e</strong> verificação do checksum no S3; uma execução
+falha não desloca a janela do próximo incremental e publica um alerta em <code>megusta-alerts</code>. Log em
+<code>/var/log/megusta-backup.log</code>, rotacionado diariamente com 14 versões comprimidas.</p>
+<p><strong>BASTION</strong> — disparo manual, se necessário:</p>
+<pre><code class="language-bash">megusta-backup.sh --mode full
+megusta-backup.sh --mode incremental
+verificar-backup.sh
+tail -f /var/log/megusta-backup.log
+</code></pre>
+<h2 id="153-copia-na-estacao-local-windows">15.3 Cópia na estação (LOCAL / Windows)</h2>
+<p>Instalação única, em PowerShell administrativo, dentro de <code>config/backup</code>:</p>
+<pre><code class="language-powershell">.\registrar-tarefa-local.ps1
+Start-ScheduledTask -TaskName 'MeGusta-Backup-Local'
+Get-ScheduledTaskInfo -TaskName 'MeGusta-Backup-Local'
+</code></pre>
+<p>Execução imediata:</p>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\sincronizar-backup-local.ps1
+</code></pre>
+<p>Saída esperada: <code>OK: N arquivo(s) com SHA256 validado</code>. Qualquer divergência aborta com <code>CORRUPCAO DETECTADA</code>.</p>
+<h2 id="154-verificacao-de-integridade">15.4 Verificação de integridade</h2>
+<p><strong>BASTION</strong>, sem restaurar nada:</p>
+<pre><code class="language-bash">FULL=$(ls -t /bckp/db/full/*/*.gpg | head -1)
+INCS=$(ls -t /bckp/db/incremental/*/*.gpg | head -4 | tac)
+megusta-restore.sh --full &quot;$FULL&quot; $(for f in $INCS; do printf -- '--incr %q ' &quot;$f&quot;; done)
+</code></pre>
+<p>O comando valida <code>.sha256</code>, descriptografia com a chave privada e <code>gzip -t</code> de cada arquivo. O job de backup já
+faz o mesmo check no objeto baixado do S3, cobrindo corrupção na transferência. Saída esperada:
+<code>validacao OK: 1 full + N incrementais</code> e <code>modo verificacao: nenhum dado foi restaurado</code>.</p>
+<h2 id="155-restauracao-e-rto">15.5 Restauração e RTO</h2>
+<pre><code class="language-bash"># validar (padrão, sem aplicar)
+megusta-restore.sh --full &quot;$FULL&quot; --incr &quot;$INC_MAIS_ANTIGO&quot; --incr &quot;$INC_MAIS_RECENTE&quot;
+
+# aplicar em ambiente de teste — sobrescreve os bancos
+time megusta-restore.sh --full &quot;$FULL&quot; --incr &quot;$INC_MAIS_ANTIGO&quot; --incr &quot;$INC_MAIS_RECENTE&quot; --apply --yes --check
+</code></pre>
+<p>A ordem dos incrementais é do mais antigo para o mais novo. O <code>--check</code> imprime a contagem de <code>usuario</code>,
+<code>fogazza</code>, <code>entrada_estoque</code> e <code>saida_estoque</code> antes e depois da aplicação — as contagens devem coincidir com as
+do ambiente de origem. O tempo medido define o RTO real; registre-o se ficar acima de 30 min.</p>
+<h2 id="156-monitoramento-retencao-e-politica">15.6 Monitoramento, retenção e política</h2>
+<p><strong>BASTION</strong>:</p>
+<pre><code class="language-bash">verificar-backup.sh                                   # sai 1 e alerta se o backup envelheceu
+stat -c '%y %n' /bckp/db/.last_backup                 # idade do ultimo sucesso
+sudo logrotate -f /etc/logrotate.d/megusta-backup     # forca a rotacao (14 dias)
+timedatectl                                           # confirma UTC
+</code></pre>
+<p><code>verificar-backup.sh</code> alerta quando não há marcador, o último sucesso tem mais de 8 dias ou o full mais recente
+tem mais de 32 dias. A limpeza local (28/365 dias) roda ao final de cada backup bem-sucedido; o script de
+verificação também remove arquivos em <code>/bckp/logs</code> com mais de 14 dias.</p>
+<p>A política é <strong>3-2-1 apenas</strong>: não há Object Lock nem cópia offline da chave GPG. O bucket foi criado
+manualmente sem imutabilidade e não é possível habilitá-la depois; versionamento e retenção de 30 dias das
+versões antigas reduzem o risco de sobrescrita, mas não substituem imutabilidade.</p>
+<h1 id="anexo-a-checklist-de-homologacao">Anexo A — Checklist de homologação</h1>
+<p><strong>Provisionamento</strong></p>
+<ul>
+<li>[ ] Credenciais AWS válidas (<code>aws sts get-caller-identity</code>)</li>
+<li>[ ] Quatro buckets S3 criados com versionamento e AES256 (inclusive <code>megusta-backup</code>)</li>
+<li>[ ] <code>terraform.tfvars</code> preenchido; <code>megusta-key.pub</code> presente</li>
+<li>[ ] <code>tofu init</code>, <code>validate</code>, <code>plan</code> e <code>apply</code> concluídos</li>
+<li>[ ] Assinatura do SNS confirmada por e-mail</li>
+<li>[ ] <code>bastion_host_a_public_ip</code> e <code>alb_dns_name</code> obtidos</li>
+</ul>
+<p><strong>Deploy</strong></p>
+<ul>
+<li>[ ] <code>megusta-key</code> e <code>config/</code> copiados ao bastion-a</li>
+<li>[ ] <code>cloud-init status --wait</code> concluído e Docker operacional</li>
+<li>[ ] <code>config/.env</code> criado com <code>MAIL_TRANSPORT=smtp</code>, <code>SMTP_HOST</code>, <code>SMTP_FROM</code> e credenciais</li>
+<li>[ ] <code>./deploy-swarm.sh --rebuild --sync-github</code> executado até o fim</li>
+<li>[ ] Tokens de manager e worker anotados</li>
+<li>[ ] bastion-b no Swarm como manager; cinco workers como worker</li>
+<li>[ ] <code>./label-nodes.sh</code> aplicado nos 7 nós</li>
+<li>[ ] <code>docker stack services megusta</code>: 2/2, 2/2, 2/2, 1/1, 1/1</li>
+</ul>
+<p><strong>Validação</strong></p>
+<ul>
+<li>[ ] <code>/health</code> responde <code>200</code> com corpo <code>healthy</code></li>
+<li>[ ] <code>GET /</code> retorna <code>200</code></li>
+<li>[ ] Targets do ALB <code>healthy</code> (web-a e web-b)</li>
+<li>[ ] <code>POST /api/usuarios</code> retorna <code>201</code></li>
+<li>[ ] <code>docker service logs megusta_consumer</code> sem <code>Configure MAIL_HOST</code></li>
+<li>[ ] Publish em <code>megusta.estoque</code> retorna <code>{"routed":true}</code></li>
+<li>[ ] Log do consumer registra <code>E-mail de alerta de estoque aceito</code></li>
+</ul>
+<p><strong>Teste de carga</strong></p>
+<ul>
+<li>[ ] <code>rodar-carga.sh</code> executado com stack saudável</li>
+<li>[ ] <code>analise.txt</code> dentro dos critérios (erros ≤ 2%, p95 cadastro ≤ 5000 ms)</li>
+<li>[ ] Dashboard acessado por túnel SSH</li>
+<li>[ ] Contagem no banco igual ao número de <code>201</code></li>
+<li>[ ] <code>limpar-usuarios.sh --yes</code> executado e contagem zerada</li>
+<li>[ ] Usuários <code>carga-smoke-%@exemplo.com</code> removidos</li>
+</ul>
+<p><strong>Data Lake</strong></p>
+<ul>
+<li>[ ] Lambda <code>megusta-export-estoque</code> invocada sem erro e CSVs em <code>raw/megusta/</code> (seção 12.3)</li>
+<li>[ ] Quatro crawlers em <code>LastCrawl.Status = SUCCEEDED</code> (seção 12.4)</li>
+<li>[ ] <code>megusta-raw-to-trusted</code> e <code>megusta-trusted-to-curated</code> em <code>SUCCEEDED</code>, nesta ordem (seção 12.5)</li>
+<li>[ ] <code>SHOW TABLES IN megusta_datalake</code> lista as sete tabelas do pipeline e as do RAW (seção 12.6)</li>
+<li>[ ] Consulta Athena retorna linhas em <code>project_data_trusted</code> ou <code>vendas_estado_mes</code></li>
+</ul>
+<p><strong>Backup</strong></p>
+<ul>
+<li>[ ] <code>setup-backup.sh</code> executado no bastion-a; full inicial em <code>/bckp/db/full/</code> e no S3 (seção 15.1)</li>
+<li>[ ] <code>timedatectl</code> do bastion em UTC e <code>TZ=UTC</code> em <code>/etc/cron.d/megusta-backup</code> (seção 15.1)</li>
+<li>[ ] Crons de incremental domingo 23:59, full dia 01 00:00 e verificação diária 06:00 (seção 15.2)</li>
+<li>[ ] Chave privada GPG em <code>/etc/megusta-backup/backup-private.asc</code> com modo <code>600</code> (seção 15.1)</li>
+<li>[ ] <code>SNS_TOPIC_ARN</code> resolvido para <code>megusta-alerts</code> e alerta de teste recebido (seção 15.6)</li>
+<li>[ ] <code>/etc/logrotate.d/megusta-backup</code> com <code>rotate 14</code> (seção 15.6)</li>
+<li>[ ] Tarefa <code>MeGusta-Backup-Local</code> registrada na estação e última execução sem <code>CORRUPCAO DETECTADA</code> (seção 15.3)</li>
+<li>[ ] <code>megusta-restore.sh</code> validou full + incrementais sem aplicar (seção 15.4)</li>
+<li>[ ] Restauração de teste cronometrada com <code>--check</code> e contagens iguais (seção 15.5)</li>
+</ul>
+</body>
+</html>

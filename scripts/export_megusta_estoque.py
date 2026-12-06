@@ -19,7 +19,7 @@ DEPENDENCIAS:
     que ja vem no runtime da Lambda Python 3.x. Nao requer Layer.
 
 VARIAVEIS DE AMBIENTE (definidas na funcao Lambda):
-    - RAW_BUCKET       (obrigatoria) bucket S3 destino. Ex: megusta-raw-us-east-1
+    - RAW_BUCKET       (obrigatoria) bucket S3 destino. Ex: megusta-raw
     - API_BASE_URL     (obrigatoria) base da API. Ex: http://<alb-dns>  ou
                                        http://backend:8080 dentro da VPC
     - API_LOGIN        (obrigatoria) e-mail do usuario para o POST /login

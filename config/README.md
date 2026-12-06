@@ -23,6 +23,14 @@ config/
 │   ├── README.md               # Teste de carga (JMeter) e critérios de aceite
 │   ├── jmx/megusta-carga.jmx   # Plano com navegação, cadastro e sondas
 │   └── scripts/                # Gerar CSV, executar, analisar e limpar usuários
+├── backup/
+│   ├── README.md               # Política 3-2-1, RPO/RTO, agendamento e restauração
+│   ├── setup-backup.sh         # Instalação única no bastion-a (chave GPG, cron, logrotate, full inicial)
+│   ├── megusta-backup.sh       # Job full/incremental (instalado em /usr/local/bin)
+│   ├── megusta-restore.sh      # Validação/restauração com contagem --check (instalado em /usr/local/bin)
+│   ├── verificar-backup.sh     # Verificação diária de idade/falha com alerta SNS
+│   ├── megusta-backup.logrotate # Rotação dos logs do job em 14 dias
+│   └── *.ps1                   # Cópia local no Windows e agendamento da tarefa
 ├── docker/
 │   ├── docker-compose.yml      # Stack principal do Swarm
 │   ├── Dockerfile.database     # Imagem customizada MySQL (repo do banco NÃO tem Dockerfile)
@@ -67,7 +75,7 @@ config/
 - [ ] `tofu apply` concluído (rodado **na sua máquina**, a partir do `terraform.tfvars`). 7 instâncias + NAT Gateway + ALB. A identidade do SES só é criada com `enable_ses_email_identity = true`; no AWS Academy ela fica desligada e o e-mail usa SMTP.
 - [ ] Credenciais AWS válidas no seu computador (`aws sts get-caller-identity`) para o `tofu apply`.
 - [ ] Chave SSH privada em `Terraform-full/megusta-key`.
-- [ ] Buckets S3 criados manualmente: `megusta-raw-us-east-1`, `megusta-trusted-us-east-1`, `megusta-curated-us-east-1`.
+- [ ] Buckets S3 criados manualmente: `megusta-raw`, `megusta-trusted`, `megusta-curated`.
 - [ ] Repositórios do GitHub acessíveis (públicos): `Miralhaz/me-gusta-frontend`, `Miralhaz/me-gusta-backend`, `Miralhaz/me-gusta-database`, `Miralhaz/me-gusta-microsservico`.
 
 ### ⚠️ Sobre a recriação das instâncias (leia!)
@@ -774,7 +782,7 @@ Resumo do que existe hoje:
 | Glue Catalog DB | `megusta_datalake` | — |
 | Crawlers | `megusta-raw-crawler` (06:00), `megusta-trusted-crawler` (08:00), `megusta-curated-crawler` (10:00), `megusta-logs-crawler` (a cada 6 h) | UTC |
 | Jobs Glue | `megusta-raw-to-trusted`, `megusta-trusted-to-curated`, `megusta-logs-bronze-to-silver` | **manual** (sem trigger) |
-| Athena | workgroup `megusta-analytics`, resultados em `s3://megusta-curated-us-east-1/athena-results/` | — |
+| Athena | workgroup `megusta-analytics`, resultados em `s3://megusta-curated/athena-results/` | — |
 
 Ordem do pipeline: `Lambda → raw → raw-to-trusted → trusted → trusted-to-curated → curated → Athena`.
 Os logs seguem outro ramo: `Fluent Bit → raw/logs → logs-bronze-to-silver → trusted/logs → Athena`.

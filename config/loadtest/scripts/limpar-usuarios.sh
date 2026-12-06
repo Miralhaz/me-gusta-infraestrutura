@@ -94,17 +94,16 @@ if [ "$CONFIRMAR" -ne 1 ]; then
 fi
 
 SQL="
-SET @alvo := '${PADRAO}';
-SET @existentes := (SELECT COUNT(*) FROM usuario WHERE email LIKE @alvo);
+SET @existentes := (SELECT COUNT(*) FROM usuario WHERE email LIKE '${PADRAO}' COLLATE utf8mb4_unicode_ci);
 SELECT CONCAT('usuarios_encontrados=', @existentes);
 START TRANSACTION;
 DELETE es FROM entrada_estoque es
   JOIN usuario u ON u.id = es.fk_usuario
- WHERE u.email LIKE @alvo;
+ WHERE u.email LIKE '${PADRAO}' COLLATE utf8mb4_unicode_ci;
 DELETE ss FROM saida_estoque ss
   JOIN usuario u ON u.id = ss.fk_usuario
- WHERE u.email LIKE @alvo;
-DELETE FROM usuario WHERE email LIKE @alvo;
+ WHERE u.email LIKE '${PADRAO}' COLLATE utf8mb4_unicode_ci;
+DELETE FROM usuario WHERE email LIKE '${PADRAO}' COLLATE utf8mb4_unicode_ci;
 COMMIT;
 SELECT CONCAT('usuarios_removidos=', @existentes);
 "
