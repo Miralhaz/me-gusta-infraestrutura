@@ -3,8 +3,8 @@
 # =============================================================================
 # Executar uma vez, como Administrador, na estacao do operador:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\registrar-tarefa-local.ps1
-# Gatilhos: diario as 03:00 (cobre o incremental de domingo 23:59) e dia 01 as
-# 00:30 (apos o full da meia-noite).
+# Gatilhos: diario as 00:30 (apos o full do dia 01, 00:00 UTC) e diario as 03:00
+# (cobre o incremental de domingo, 23:59 UTC). Sync e idempotente.
 # =============================================================================
 
 $ErrorActionPreference = 'Stop'
@@ -13,13 +13,14 @@ $script = (Resolve-Path -Path (Join-Path $PSScriptRoot 'sincronizar-backup-local
 $argument = '-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $script
 
 $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $argument
-$diario = New-ScheduledTaskTrigger -Daily -At '03:00'
-$mensal = New-ScheduledTaskTrigger -Monthly -DaysOfMonth 1 -At '00:30'
-
-$task = New-ScheduledTask -Action $action -Trigger @($diario, $mensal) -Description 'Copia local e validacao SHA256 dos backups MeGusta'
+# Daily (compativel com PowerShell 5.1; -Monthly nao existe nesse cmdlet).
+# 00:30 cobre o full do dia 01 (00:00 UTC) e 03:00 cobre o incremental de domingo (23:59 UTC).
+$triggerPosFull = New-ScheduledTaskTrigger -Daily -At '00:30'
+$triggerPosIncremental = New-ScheduledTaskTrigger -Daily -At '03:00'
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Highest
 
 Unregister-ScheduledTask -TaskName 'MeGusta-Backup-Local' -Confirm:$false -ErrorAction SilentlyContinue
-Register-ScheduledTask -TaskName 'MeGusta-Backup-Local' -InputObject $task -RunLevel Highest | Out-Null
+Register-ScheduledTask -TaskName 'MeGusta-Backup-Local' -Action $action -Trigger @($triggerPosFull, $triggerPosIncremental) -Principal $principal -Description 'Copia local e validacao SHA256 dos backups MeGusta' -Force | Out-Null
 
 Write-Host "Tarefa 'MeGusta-Backup-Local' registrada."
 Write-Host "Executar agora: Start-ScheduledTask -TaskName 'MeGusta-Backup-Local'"

@@ -6,7 +6,7 @@ Política adotada: **3-2-1** (sem quarta cópia imutável — Object Lock fora d
 |---|---|---|
 | Original | `megusta_database_data` em `database-a` | stack Swarm (produção) |
 | Cópia local | `/bckp/db/full/<data>/` e `/bckp/db/incremental/<data>/` no bastion-a | mesmo job de backup, antes do upload |
-| Cópia off-site | `s3://megusta-backup-us-east-1/full/<data>/` e `/incremental/<data>/` | `aws s3 cp` com SSE-S3 |
+| Cópia off-site | `s3://megusta-backup/full/<data>/` e `/incremental/<data>/` | `aws s3 cp` com SSE-S3 |
 | Cópia na estação | `%USERPROFILE%\megusta-backups\` no Windows | `sincronizar-backup-local.ps1`, agendado |
 
 Mídias distintas: volume local do bastion (EBS) e S3. Todo arquivo é cifrado com GPG (RSA-4096) e acompanhado
@@ -35,7 +35,7 @@ dias em `config/docker/config/mysql/custom.cnf` para cobrir o ciclo semanal; **�
 | Full | `0 0 1 * *` | dia 01, 00:00 — `mysqldump --all-databases --single-transaction` |
 | Verificação | `0 6 * * *` | diária — idade do marcador e do full; alerta SNS se fora do limite |
 | Logrotate | diário | `/var/log/megusta-backup.log` com `rotate 14` |
-| Cópia local (Windows) | diária `03:00` e dia 01 `00:30` | `aws s3 sync` + validação SHA256 |
+| Copia local (Windows) | diaria `00:30` e diaria `03:00` | `aws s3 sync` + validacao SHA256 (idempotente; 2 gatilhos diarios, compativel com PS 5.1) |
 
 O marcador `/bckp/db/.last_backup` só é atualizado após upload **e** verificação do checksum no S3. Se um job
 falhar, o próximo incremental parte do último ponto válido e um alerta é publicado no SNS.
@@ -46,7 +46,7 @@ os horários de 23:59/00:00 não corresponderiam aos do bucket e da estação Wi
 ## Instalação única (BASTION-A)
 
 Pré-requisitos: credenciais AWS válidas no bastion (`LabInstanceProfile`), bucket
-`megusta-backup-us-east-1` existente, tópico SNS `megusta-alerts` criado pelo Terraform e `config/` já copiada
+`megusta-backup` existente, tópico SNS `megusta-alerts` criado pelo Terraform e `config/` já copiada
 para `/home/ubuntu/config`.
 
 ```bash
@@ -93,8 +93,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\sincronizar-backup-local.p
 O job já verifica local e remotamente. Para conferir um backup específico depois:
 
 ```bash
-FULL=$(ls -t /bckp/db/full/*/*/*.gpg | head -1)
-INCS=$(ls -t /bckp/db/incremental/*/*/*.gpg | head -4 | tac)
+FULL=$(ls -t /bckp/db/full/*/*.gpg | head -1)
+INCS=$(ls -t /bckp/db/incremental/*/*.gpg | head -4 | tac)
 
 # valida checksum, descriptografia e gzip; NAO restaura nada
 megusta-restore.sh --full "$FULL" $(for f in $INCS; do printf -- '--incr %q ' "$f"; done)
@@ -126,7 +126,7 @@ verificar-backup.sh
 
 # idade do ultimo sucesso e do full
 stat -c '%y %n' /bckp/db/.last_backup
-ls -lt /bckp/db/full/*/*/*.gpg | head -3
+ls -lt /bckp/db/full/*/*.gpg | head -3
 
 # logs (14 dias)
 sudo logrotate -f /etc/logrotate.d/megusta-backup

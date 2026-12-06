@@ -118,8 +118,8 @@ gzip -t "$SRC" || erro "dump corrompido (gzip -t falhou)"
 
 gpg --batch --yes --trust-model always --encrypt \
     --recipient "$GPG_RECIPIENT" --output "$WORK/${NAME}.gpg" "$SRC"
-sha256sum "$WORK/${NAME}.gpg" > "$WORK/${NAME}.gpg.sha256"
-sha256sum --check "$WORK/${NAME}.gpg.sha256" >/dev/null || erro "checksum local falhou"
+(cd "$WORK" && sha256sum "${NAME}.gpg" > "${NAME}.gpg.sha256")
+(cd "$WORK" && sha256sum --check "${NAME}.gpg.sha256" >/dev/null) || erro "checksum local falhou"
 
 KEY="s3://${S3_BUCKET}/${MODE}/${DAY}/${NAME}"
 aws s3 cp "$WORK/${NAME}.gpg" "${KEY}.gpg" --sse AES256 >/dev/null

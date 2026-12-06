@@ -2,31 +2,31 @@
 # S3 BUCKETS - USANDO DATA SOURCES (SCP bloqueia criação via Terraform)
 # ==========================================
 # CRIE OS 4 BUCKETS MANUALMENTE NO CONSOLE ANTES DO APPLY:
-#   megusta-raw-us-east-1
-#   megusta-trusted-us-east-1
-#   megusta-curated-us-east-1
-#   megusta-backup-us-east-1
+#   megusta-raw
+#   megusta-trusted
+#   megusta-curated
+#   megusta-backup
 #
 # Os tres primeiros usam versioning/criptografia manuais; o de backup tem
 # versionamento, AES256 e lifecycle gerenciados por este arquivo.
 # Depois rode: tofu apply ...
 
 data "aws_s3_bucket" "raw" {
-  bucket = "megusta-raw-us-east-1"
+  bucket = "megusta-raw"
 }
 
 data "aws_s3_bucket" "trusted" {
-  bucket = "megusta-trusted-us-east-1"
+  bucket = "megusta-trusted"
 }
 
 data "aws_s3_bucket" "curated" {
-  bucket = "megusta-curated-us-east-1"
+  bucket = "megusta-curated"
 }
 
 # Bucket de backup: criado manualmente (SCP bloqueia s3:CreateBucket via IaC).
 # Versionamento, criptografia e retencao passam a ser gerenciados aqui.
 data "aws_s3_bucket" "backup" {
-  bucket = "megusta-backup-us-east-1"
+  bucket = "megusta-backup"
 }
 
 resource "aws_s3_bucket_versioning" "backup" {

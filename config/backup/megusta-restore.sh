@@ -42,12 +42,14 @@ TMP="$(mktemp -d /bckp/db/tmp/restore.XXXXXX)"
 trap 'rm -rf "$TMP"' EXIT
 
 validar() {
-    local enc="$1" base saida
+    local enc="$1" base saida dir esperado real
     base="$(basename "$enc" .gpg)"
     [[ -f "$enc" ]] || erro "arquivo nao encontrado: $enc"
     if [[ -f "${enc}.sha256" ]]; then
-        ( cd "$(dirname "$enc")" && sha256sum --check "$(basename "$enc").sha256" >/dev/null ) \
-            || erro "checksum falhou: $enc"
+        dir="$(dirname "$enc")"
+        esperado="$(awk '{print $1; exit}' "${enc}.sha256")"
+        real="$(cd "$dir" && sha256sum "$(basename "$enc")" | awk '{print $1}')"
+        [[ "$esperado" == "$real" ]] || erro "checksum falhou: $enc"
     else
         log "AVISO: sem arquivo .sha256 para $enc"
     fi
@@ -93,7 +95,7 @@ docker run --rm --network "$DB_NETWORK" \
     -e DB_HOST="$DB_HOST" \
     -e DB_ROOT_USER="$DB_ROOT_USER" \
     -v "$TMP:/backup" "$DB_CLIENT_IMAGE" \
-    bash -lc 'mysql -h "$DB_HOST" -u "$DB_ROOT_USER" < "/backup/$(basename "$1")"' \
+    bash -lc 'gzip -dc "/backup/$(basename "$1")" | mysql --binary-mode=1 -h "$DB_HOST" -u "$DB_ROOT_USER"' \
     _ "$(basename "$FULL_DEC")"
 
 for dec in "${DECS[@]:1}"; do
@@ -103,7 +105,7 @@ for dec in "${DECS[@]:1}"; do
         -e DB_HOST="$DB_HOST" \
         -e DB_ROOT_USER="$DB_ROOT_USER" \
         -v "$TMP:/backup" "$DB_CLIENT_IMAGE" \
-        bash -lc 'mysql -h "$DB_HOST" -u "$DB_ROOT_USER" < "/backup/$(basename "$1")"' \
+        bash -lc 'gzip -dc "/backup/$(basename "$1")" | mysql --binary-mode=1 -h "$DB_HOST" -u "$DB_ROOT_USER"' \
         _ "$(basename "$dec")"
 done
 

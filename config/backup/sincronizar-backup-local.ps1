@@ -8,7 +8,7 @@
 
 [CmdletBinding()]
 param(
-    [string]$Bucket  = 'megusta-backup-us-east-1',
+    [string]$Bucket  = 'megusta-backup',
     [string]$Destino = "$env:USERPROFILE\megusta-backups",
     [string]$Profile = ''
 )
@@ -40,7 +40,8 @@ foreach ($checksumFile in $checksums) {
         if ($partes.Count -ne 2) { throw "Checksum malformado: $($checksumFile.FullName)" }
 
         $esperado = $partes[0].Trim().ToLowerInvariant()
-        $nomeArquivo = $partes[1].Trim()
+        # Usa basename para tolerar .sha256 gerado com caminho absoluto no Linux.
+        $nomeArquivo = (Split-Path -Leaf $partes[1].Trim()) -replace '^\*', ''
         $arquivo = Join-Path -Path $checksumFile.DirectoryName -ChildPath $nomeArquivo
 
         if (-not (Test-Path -LiteralPath $arquivo -PathType Leaf)) {

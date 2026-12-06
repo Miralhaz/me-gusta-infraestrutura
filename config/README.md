@@ -75,7 +75,7 @@ config/
 - [ ] `tofu apply` concluído (rodado **na sua máquina**, a partir do `terraform.tfvars`). 7 instâncias + NAT Gateway + ALB. A identidade do SES só é criada com `enable_ses_email_identity = true`; no AWS Academy ela fica desligada e o e-mail usa SMTP.
 - [ ] Credenciais AWS válidas no seu computador (`aws sts get-caller-identity`) para o `tofu apply`.
 - [ ] Chave SSH privada em `Terraform-full/megusta-key`.
-- [ ] Buckets S3 criados manualmente: `megusta-raw-us-east-1`, `megusta-trusted-us-east-1`, `megusta-curated-us-east-1`.
+- [ ] Buckets S3 criados manualmente: `megusta-raw`, `megusta-trusted`, `megusta-curated`.
 - [ ] Repositórios do GitHub acessíveis (públicos): `Miralhaz/me-gusta-frontend`, `Miralhaz/me-gusta-backend`, `Miralhaz/me-gusta-database`, `Miralhaz/me-gusta-microsservico`.
 
 ### ⚠️ Sobre a recriação das instâncias (leia!)
@@ -782,7 +782,7 @@ Resumo do que existe hoje:
 | Glue Catalog DB | `megusta_datalake` | — |
 | Crawlers | `megusta-raw-crawler` (06:00), `megusta-trusted-crawler` (08:00), `megusta-curated-crawler` (10:00), `megusta-logs-crawler` (a cada 6 h) | UTC |
 | Jobs Glue | `megusta-raw-to-trusted`, `megusta-trusted-to-curated`, `megusta-logs-bronze-to-silver` | **manual** (sem trigger) |
-| Athena | workgroup `megusta-analytics`, resultados em `s3://megusta-curated-us-east-1/athena-results/` | — |
+| Athena | workgroup `megusta-analytics`, resultados em `s3://megusta-curated/athena-results/` | — |
 
 Ordem do pipeline: `Lambda → raw → raw-to-trusted → trusted → trusted-to-curated → curated → Athena`.
 Os logs seguem outro ramo: `Fluent Bit → raw/logs → logs-bronze-to-silver → trusted/logs → Athena`.

@@ -672,7 +672,7 @@ aws sts get-caller-identity        # confirma conta e credencial ativa
    Crie os quatro, com versionamento e criptografia AES256. No bucket de backup, versionamento, AES256 e
    retenção também são gerenciados por <code>Terraform-full/storage.tf</code> (seção 15):</li>
 </ol>
-<pre><code class="language-bash">for b in megusta-raw-us-east-1 megusta-trusted-us-east-1 megusta-curated-us-east-1 megusta-backup-us-east-1; do
+<pre><code class="language-bash">for b in megusta-raw megusta-trusted megusta-curated megusta-backup; do
   aws s3api create-bucket --bucket &quot;$b&quot; --region us-east-1 || true
   aws s3api put-bucket-versioning --bucket &quot;$b&quot; --versioning-configuration Status=Enabled
   aws s3api put-bucket-encryption --bucket &quot;$b&quot; \
@@ -1447,13 +1447,13 @@ Não há Glue Trigger nem Workflow — os três jobs só rodam por <code>start-j
 <td>1</td>
 <td>Lambda <code>megusta-export-estoque</code></td>
 <td>EventBridge <code>cron(0 3 * * ? *)</code></td>
-<td>API → <code>s3://megusta-raw-us-east-1/raw/megusta/&lt;recurso&gt;/ano=AAAA/mes=MM/dia=DD/</code> (CSV)</td>
+<td>API → <code>s3://megusta-raw/raw/megusta/&lt;recurso&gt;/ano=AAAA/mes=MM/dia=DD/</code> (CSV)</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Fluent Bit (<code>user_data</code>)</td>
 <td>contínuo</td>
-<td>logs → <code>s3://megusta-raw-us-east-1/logs/&lt;tag&gt;/AAAA/MM/DD/HH/</code> (JSON gzip)</td>
+<td>logs → <code>s3://megusta-raw/logs/&lt;tag&gt;/AAAA/MM/DD/HH/</code> (JSON gzip)</td>
 </tr>
 <tr>
 <td>3</td>
@@ -1546,7 +1546,7 @@ atual, esses CSVs ficam no RAW catalogados pelo crawler; o TRUSTED/CURATED é al
 aws lambda invoke --function-name &quot;$FUNCTION&quot; --region us-east-1 \
   --cli-binary-format raw-in-base64-out --payload '{}' /tmp/lambda-out.json
 cat /tmp/lambda-out.json
-aws s3 ls &quot;s3://megusta-raw-us-east-1/raw/megusta/&quot; --recursive | tail -8
+aws s3 ls &quot;s3://megusta-raw/raw/megusta/&quot; --recursive | tail -8
 </code></pre>
 <p>Esperado: retorno com o resumo por recurso e um CSV por recurso (<code>insumos</code>, <code>entradas-estoque</code>,
 <code>saidas-estoque</code>, <code>fornecedores</code>) em <code>raw/megusta/&lt;recurso&gt;/ano=AAAA/mes=MM/dia=DD/</code>. Falha no <code>POST /login</code>
@@ -1608,7 +1608,7 @@ disparar o próximo job do mesmo pipeline.</p>
 <code>append</code> — rodar duas vezes sobre o mesmo período duplica registros.</div>
 
 <h2 id="126-athena">12.6 Athena</h2>
-<p>O workgroup <code>megusta-analytics</code> impõe configuração: resultados em <code>s3://megusta-curated-us-east-1/athena-results/</code>,
+<p>O workgroup <code>megusta-analytics</code> impõe configuração: resultados em <code>s3://megusta-curated/athena-results/</code>,
 criptografia SSE-S3 e corte de 10 GiB por query — consultas amplas em <code>logs_silver</code> são canceladas, então filtre
 por partição.</p>
 <p><strong>LOCAL</strong>:</p>
@@ -1848,7 +1848,7 @@ as instâncias EC2 pelo console — o ALB continua cobrando.</p>
 <td>filtrar por <code>year</code>/<code>month</code>/<code>day</code>/<code>hour</code> na cláusula <code>WHERE</code></td>
 </tr>
 <tr>
-<td>Backup aborta com <code>AccessDenied</code> no <code>megusta-backup-us-east-1</code></td>
+<td>Backup aborta com <code>AccessDenied</code> no <code>megusta-backup</code></td>
 <td>credenciais do laboratório expiradas ou role sem <code>s3:PutObject</code></td>
 <td>renovar as credenciais e repetir; conferir <code>aws sts get-caller-identity</code></td>
 </tr>
@@ -1871,7 +1871,7 @@ as instâncias EC2 pelo console — o ALB continua cobrando.</p>
 </table>
 <h1 id="15-backup-e-recuperacao">15. Backup e recuperação</h1>
 <p>A política adotada é <strong>3-2-1</strong>: produção em <code>database-a</code>, cópia local em <code>/bckp/db</code> no bastion-a (disco EBS) e
-cópia off-site em <code>s3://megusta-backup-us-east-1/</code>. A estação do operador mantém uma quarta cópia sincronizada
+cópia off-site em <code>s3://megusta-backup/</code>. A estação do operador mantém uma quarta cópia sincronizada
 do S3 por conveniência. Todo arquivo é cifrado com GPG (RSA-4096) e acompanhado de <code>.sha256</code>.</p>
 <table>
 <thead>
@@ -1894,7 +1894,7 @@ do S3 por conveniência. Todo arquivo é cifrado com GPG (RSA-4096) e acompanhad
 </tr>
 <tr>
 <td>Off-site</td>
-<td><code>s3://megusta-backup-us-east-1/full/</code> e <code>/incremental/</code>, por data</td>
+<td><code>s3://megusta-backup/full/</code> e <code>/incremental/</code>, por data</td>
 <td>SSE-S3 + <code>.sha256</code></td>
 </tr>
 <tr>
@@ -1908,7 +1908,7 @@ do S3 por conveniência. Todo arquivo é cifrado com GPG (RSA-4096) e acompanhad
 <code>time megusta-restore.sh ... --apply --yes --check</code>. Retenção: S3 — incrementais 28 dias, fulls 365 dias,
 versões antigas 30 dias; local — 28/365 dias aplicados pelo job em <code>/bckp/db</code>; logs do job — 14 dias.</p>
 <h2 id="151-instalacao-unica">15.1 Instalação única</h2>
-<p>Pré-requisitos: bucket <code>megusta-backup-us-east-1</code> criado (seção 3.2), tópico SNS <code>megusta-alerts</code> criado pelo
+<p>Pré-requisitos: bucket <code>megusta-backup</code> criado (seção 3.2), tópico SNS <code>megusta-alerts</code> criado pelo
 Terraform, <code>config/</code> em <code>/home/ubuntu/config</code> no bastion-a e credenciais AWS válidas no instance profile. O MySQL
 já usa <code>log-bin=mysql-bin</code>; a retenção dos binlogs foi elevada para 14 dias em
 <code>config/docker/config/mysql/custom.cnf</code> — exige <code>./deploy-swarm.sh --rebuild</code> para vigorar na instância em
@@ -1953,9 +1953,9 @@ timedatectl
 <td>diária — idade do marcador e do full; alerta SNS se fora do limite</td>
 </tr>
 <tr>
-<td>Estação</td>
-<td>diária <code>03:00</code> e dia 01 <code>00:30</code></td>
-<td><code>aws s3 sync</code> + verificação SHA256 no Windows</td>
+<td>Estacao (Windows)</td>
+<td>diaria <code>00:30</code> e diaria <code>03:00</code></td>
+<td><code>aws s3 sync</code> + verificacao SHA256 no Windows (idempotente; 2 gatilhos diarios, compativel com PS 5.1)</td>
 </tr>
 </tbody>
 </table>
@@ -1980,8 +1980,8 @@ Get-ScheduledTaskInfo -TaskName 'MeGusta-Backup-Local'
 <p>Saída esperada: <code>OK: N arquivo(s) com SHA256 validado</code>. Qualquer divergência aborta com <code>CORRUPCAO DETECTADA</code>.</p>
 <h2 id="154-verificacao-de-integridade">15.4 Verificação de integridade</h2>
 <p><strong>BASTION</strong>, sem restaurar nada:</p>
-<pre><code class="language-bash">FULL=$(ls -t /bckp/db/full/*/*/*.gpg | head -1)
-INCS=$(ls -t /bckp/db/incremental/*/*/*.gpg | head -4 | tac)
+<pre><code class="language-bash">FULL=$(ls -t /bckp/db/full/*/*.gpg | head -1)
+INCS=$(ls -t /bckp/db/incremental/*/*.gpg | head -4 | tac)
 megusta-restore.sh --full &quot;$FULL&quot; $(for f in $INCS; do printf -- '--incr %q ' &quot;$f&quot;; done)
 </code></pre>
 <p>O comando valida <code>.sha256</code>, descriptografia com a chave privada e <code>gzip -t</code> de cada arquivo. O job de backup já
@@ -2014,7 +2014,7 @@ versões antigas reduzem o risco de sobrescrita, mas não substituem imutabilida
 <p><strong>Provisionamento</strong></p>
 <ul>
 <li>[ ] Credenciais AWS válidas (<code>aws sts get-caller-identity</code>)</li>
-<li>[ ] Quatro buckets S3 criados com versionamento e AES256 (inclusive <code>megusta-backup-us-east-1</code>)</li>
+<li>[ ] Quatro buckets S3 criados com versionamento e AES256 (inclusive <code>megusta-backup</code>)</li>
 <li>[ ] <code>terraform.tfvars</code> preenchido; <code>megusta-key.pub</code> presente</li>
 <li>[ ] <code>tofu init</code>, <code>validate</code>, <code>plan</code> e <code>apply</code> concluídos</li>
 <li>[ ] Assinatura do SNS confirmada por e-mail</li>

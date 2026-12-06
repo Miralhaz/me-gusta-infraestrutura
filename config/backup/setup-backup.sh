@@ -47,12 +47,34 @@ chmod 700 "$GNUPGHOME"
 export GNUPGHOME
 
 log "gerando/verificando par de chaves GPG RSA-4096"
+gerar_chave_gpg() {
+    gpg --batch --pinentry-mode loopback --generate-key <<'GPGEOF'
+%no-protection
+Key-Type: RSA
+Key-Length: 4096
+Key-Usage: sign,cert
+Subkey-Type: RSA
+Subkey-Length: 4096
+Subkey-Usage: encrypt
+Name-Real: MeGusta Backup
+Name-Email: backup@megusta.local
+Expire-Date: 0
+%commit
+GPGEOF
+}
 if ! gpg --list-secret-keys "$GPG_UID" >/dev/null 2>&1; then
-    gpg --batch --pinentry-mode loopback --passphrase '' \
-        --quick-generate-key "$GPG_UID" rsa4096 default 0
+    gerar_chave_gpg
 fi
 KEYID="$(gpg --list-secret-keys --with-colons "$GPG_UID" | awk -F: '$1=="fpr" {print $10; exit}')"
 [[ -n "$KEYID" ]] || erro "nao foi possivel obter a fingerprint da chave"
+# Confirma que a chave consegue cifrar (detecta chave quebrada de execucao anterior)
+if ! printf ok | gpg --batch --yes --trust-model always --encrypt --recipient "$KEYID" --armor -o /dev/null >/dev/null 2>&1; then
+    log "chave existente inutilizavel para cifragem; recriando"
+    gpg --batch --yes --delete-secret-and-public-keys "$KEYID" || true
+    gerar_chave_gpg
+    KEYID="$(gpg --list-secret-keys --with-colons "$GPG_UID" | awk -F: '$1=="fpr" {print $10; exit}')"
+    [[ -n "$KEYID" ]] || erro "nao foi possivel obter a fingerprint da chave apos recriar"
+fi
 gpg --batch --yes --armor --export "$KEYID" > "$CONF_DIR/backup-public.asc"
 gpg --batch --yes --pinentry-mode loopback --passphrase '' --armor \
     --export-secret-keys "$KEYID" > "$CONF_DIR/backup-private.asc"
@@ -73,7 +95,7 @@ fi
 
 log "gravando $CONF_DIR/backup.env"
 cat > "$CONF_DIR/backup.env" <<EOF
-S3_BUCKET=megusta-backup-us-east-1
+S3_BUCKET=megusta-backup
 DB_HOST=database
 DB_NETWORK=megusta-net
 DB_ROOT_USER=root
@@ -126,4 +148,4 @@ log "fingerprint:    $KEYID"
 log "topico SNS:     ${SNS_TOPIC_ARN:-nao resolvido (alerta desativado)}"
 log "cron:           /etc/cron.d/megusta-backup"
 log "log:            /var/log/megusta-backup.log (logrotate: 14 dias)"
-log "validar:        megusta-restore.sh --full \$(ls -t /bckp/db/full/*/*/*.gpg | head -1)"
+log "validar:        megusta-restore.sh --full \$(ls -t /bckp/db/full/*/*.gpg | head -1)"
